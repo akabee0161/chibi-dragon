@@ -79,3 +79,17 @@ it('dispose の後は、指を見ない', () => {
   send('pointermove', 1, 120);
   expect(input.take()).toEqual(NONE);
 });
+
+it('ボタンを押した指は取らない。取ると、ボタンが押せなくなる', () => {
+  const target = document.createElement('div');
+  const button = document.createElement('button');
+  target.append(button);
+  const input = createInput(target, () => 1);
+  const send = (from: Element, type: string, clientX: number) =>
+    from.dispatchEvent(
+      Object.assign(new MouseEvent(type, { clientX, bubbles: true }), { pointerId: 1 }),
+    );
+  send(button, 'pointerdown', 0);
+  send(button, 'pointermove', 50);
+  expect(input.take()).toEqual(NONE);
+});

@@ -1,3 +1,133 @@
-const app = document.querySelector<HTMLDivElement>('#app');
-if (!app) throw new Error('#app がありません');
-app.textContent = 'ちびドラゴンの そらのぼり';
+import 'pixi.js/unsafe-eval';
+import { Application } from 'pixi.js';
+import { stepSeconds } from './clock';
+import { type Action, type Flow, next, start } from './flow';
+import { createInput } from './input';
+import { HEIGHT, WIDTH } from './rules/foes';
+import type { World } from './rules/types';
+import { createWorld, step } from './rules/world';
+import { FOREST } from './stages/forest';
+import './style.css';
+import { loadArt } from './view/assets';
+import { createScreens } from './view/screens';
+import { createStageView } from './view/stage-view';
+
+/** 指の案内は、これだけ動かしたら消す */
+const GUIDE_MOVE = 20;
+
+const root = document.querySelector<HTMLElement>('#app');
+if (!root) throw new Error('#app がありません');
+const stage = document.createElement('div');
+stage.className = 'stage';
+const overlay = document.createElement('div');
+overlay.className = 'screens';
+stage.append(overlay);
+root.append(stage);
+
+const screens = createScreens(overlay, (action) => act(action));
+let flow: Flow = start();
+let world: World | null = null;
+/** 押すと動くことが分かるまでの残り。0 になったら案内を出さない */
+let guideLeft = GUIDE_MOVE;
+let act: (action: Action) => void = () => {};
+
+async function boot(home: HTMLElement): Promise<void> {
+  const app = new Application();
+  const [art] = await Promise.all([
+    loadArt(),
+    app.init({
+      width: WIDTH,
+      height: HEIGHT,
+      background: 0x8fb08a,
+      preference: 'webgl',
+      autoStart: false,
+      sharedTicker: false,
+      antialias: false,
+      roundPixels: true,
+    }),
+  ]);
+  stage.prepend(app.canvas);
+  const view = createStageView(app, art);
+  const input = createInput(home, () => app.canvas.clientWidth / WIDTH || 1);
+
+  act = (action) => {
+    const before = flow;
+    flow = next(flow, action, world?.carry);
+    if (flow === before) return;
+    input.reset();
+    if (flow.screen === 'title') world = null;
+    if (action === 'start' || action === 'again') {
+      world = createWorld(FOREST, flow.carry);
+      view.clear();
+    }
+    screens.show(flow);
+    if (flow.screen === 'play') screens.guide(guideLeft > 0);
+  };
+
+  /** 遊びを seconds 秒進める */
+  const play = (now: World, seconds: number) => {
+    const move = input.take();
+    if (guideLeft > 0) {
+      guideLeft -= Math.hypot(move.dx, move.dy);
+      if (guideLeft <= 0) screens.guide(false);
+    }
+    const events = step(now, move, seconds);
+    view.react(events);
+    if (now.phase === 'lost') act('lost');
+    else if (now.phase === 'won') act('won');
+  };
+
+  const draw = (seconds: number) => {
+    if (world) view.draw(world, flow.screen === 'pause' ? 0 : seconds);
+    else view.drawTitle(flow.carry, seconds);
+  };
+
+  let held = false;
+  let last = performance.now();
+  const loop = (now: number) => {
+    requestAnimationFrame(loop);
+    const seconds = stepSeconds(now, last);
+    last = now;
+    if (held) return;
+    if (world && flow.screen === 'play') play(world, seconds);
+    draw(seconds);
+    app.render();
+  };
+
+  // 裏に回ったら止める。戻っても、自分では再開しない
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) act('pause');
+  });
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    Object.assign(window, {
+      game: {
+        flow: () => flow,
+        world: () => world,
+        act,
+        hold(on: boolean) {
+          held = on;
+        },
+        /** 1/60 秒ずつ進める。each は毎コマの前に世界を受け取り、false を返すと終わる */
+        advance(seconds: number, each?: (now: World) => unknown) {
+          for (let i = 0; i < Math.round(seconds * 60); i++) {
+            if (world && flow.screen === 'play') {
+              if (each?.(world) === false) break;
+              play(world, 1 / 60);
+            }
+            draw(1 / 60);
+          }
+          app.render();
+        },
+      },
+    });
+  }
+
+  screens.show(flow);
+  requestAnimationFrame(loop);
+}
+
+boot(root).catch((error) => {
+  console.error('始められません', error);
+  screens.fail();
+});

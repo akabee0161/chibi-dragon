@@ -17,8 +17,10 @@ export function createInput(target: HTMLElement, scale: () => number): Input {
 
   target.addEventListener(
     'pointerdown',
-    ({ pointerId, clientX, clientY }) => {
+    ({ pointerId, clientX, clientY, target: pressed }) => {
       if (finger) return;
+      // ボタンの上の指を取ると、ボタンが押せなくなる
+      if (pressed instanceof Element && pressed.closest('button')) return;
       finger = { id: pointerId, x: clientX, y: clientY };
       // 指が画面の外へ出ても、離したことが分かるようにする
       if (target.isConnected) target.setPointerCapture?.(pointerId);

@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { type Action, type Screen, start } from '../flow';
+import { createScreens } from './screens';
+
+function setUp() {
+  const root = document.createElement('div');
+  const actions: Action[] = [];
+  const screens = createScreens(root, (action) => actions.push(action));
+  const show = (screen: Screen) => screens.show({ ...start(), screen });
+  const labels = () =>
+    [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+  const press = (label: string) =>
+    root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)?.click();
+  return { root, actions, screens, show, labels, press };
+}
+
+it.each<[Screen, string[]]>([
+  ['title', ['はじめる']],
+  ['play', ['とめる']],
+  ['pause', ['つづける', 'おうちへ']],
+  ['over', ['もういちど', 'おうちへ']],
+  ['clear', ['もういちど', 'おうちへ']],
+])('%s のボタン', (screen, wanted) => {
+  const { show, labels } = setUp();
+  show(screen);
+  expect(labels()).toEqual(wanted);
+});
+
+it.each<[Screen, string, Action]>([
+  ['title', 'はじめる', 'start'],
+  ['play', 'とめる', 'pause'],
+  ['pause', 'つづける', 'resume'],
+  ['pause', 'おうちへ', 'home'],
+  ['over', 'もういちど', 'again'],
+])('%s で「%s」を押すと %s', (screen, label, action) => {
+  const { show, press, actions } = setUp();
+  show(screen);
+  press(label);
+  expect(actions).toEqual([action]);
+});
+
+it('読み込めなかったら、もういちどのボタンを出す', () => {
+  const { root, screens, labels } = setUp();
+  screens.fail();
+  expect(root.textContent).toContain('よみこめませんでした');
+  expect(labels()).toEqual(['もういちど']);
+});
+
+it('指の案内は、出したときだけ見える', () => {
+  const { root, screens, show } = setUp();
+  show('play');
+  expect(root.querySelector('.guide')).toBeNull();
+  screens.guide(true);
+  expect(root.querySelector('.guide')).not.toBeNull();
+  screens.guide(false);
+  expect(root.querySelector('.guide')).toBeNull();
+});
+
+it('画面の文字に漢字がない', () => {
+  const { root, screens, show } = setUp();
+  const texts: string[] = [];
+  const read = () => {
+    texts.push(root.textContent ?? '');
+    for (const element of root.querySelectorAll('[aria-label]')) {
+      texts.push(element.getAttribute('aria-label') ?? '');
+    }
+  };
+  for (const screen of ['title', 'play', 'pause', 'over', 'clear'] as const) {
+    show(screen);
+    read();
+  }
+  screens.fail();
+  read();
+  expect(texts.join('')).toContain('ちびドラゴン');
+  expect(texts.join('')).not.toMatch(/\p{Script=Han}/u);
+});

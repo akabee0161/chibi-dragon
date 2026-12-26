@@ -1,0 +1,32 @@
+/** 遊んでいる間に出す印。ハート・木の実のたまり具合・ボスの体力 */
+import { LEVEL_FRUITS, levelOf } from '../rules/growth';
+import type { World } from '../rules/types';
+import { HEARTS } from '../rules/world';
+import type { Art } from './assets';
+import type { Painter } from './painter';
+
+const EDGE = 0x1a1228;
+const EMPTY = 0x5d5670;
+
+/** 次の強さまでの、たまり具合。0〜1。いちばん強ければ 1 */
+export function gaugeOf(fruits: number): number {
+  const level = levelOf(fruits);
+  const from = LEVEL_FRUITS[level - 1] ?? 0;
+  const to = LEVEL_FRUITS.find((need) => need > fruits);
+  return to === undefined ? 1 : (fruits - from) / (to - from);
+}
+
+function bar(paint: Painter, x: number, y: number, w: number, h: number, part: number, c: number) {
+  paint.box(x - 1, y - 1, w + 2, h + 2, EDGE);
+  paint.box(x, y, w, h, EMPTY);
+  if (part > 0) paint.box(x, y, Math.max(1, w * Math.min(1, part)), h, c);
+}
+
+export function drawHud(paint: Painter, art: Art, world: World): void {
+  const { hearts } = world.dragon;
+  for (let i = 0; i < HEARTS; i++) paint.put(art.heart[i < hearts ? 0 : 1], 13 + i * 16, 13);
+  bar(paint, 23, 26, 46, 6, gaugeOf(world.carry.fruits), 0x6fd05c);
+  paint.put(art.fruit[0], 13, 28);
+  const boss = world.foes.find((foe) => !foe.path);
+  if (boss) bar(paint, 78, 9, 110, 8, boss.hp / boss.maxHp, 0xb48cf5);
+}
