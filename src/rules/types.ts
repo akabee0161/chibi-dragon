@@ -54,6 +54,12 @@ export interface Foe extends Drop {
   path: Path | null;
   fruit: boolean;
   pose: 'normal' | 'warn' | 'charge';
+  /** 今の動き。path は道筋のとおり、ほかはボスの動き */
+  mode: 'path' | 'enter' | 'move' | 'warn' | 'charge' | 'back';
+  /** 突進の列。合図を出したときの主人公の x */
+  aimX: number;
+  /** 左右に動く向き。1 か -1 */
+  drift: number;
   /** 出てきた所の x。弧の道筋では、下りていく先 */
   homeX: number;
   /** 今の動きを始めてからの秒数 */
@@ -80,6 +86,10 @@ export interface World {
   nextSpawn: number;
   /** たまごを最後に出した場面 */
   eggShownIn: 'front' | 'back' | null;
+  /** 最後のボスを倒してからの秒数。まだなら null */
+  beaten: number | null;
+  /** ボスが落とした大きな木の実 */
+  bigFruit: Drop | null;
   nextId: number;
   fireWait: number;
   featherWait: number;
