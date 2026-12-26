@@ -1,10 +1,12 @@
 import 'pixi.js/unsafe-eval';
 import { Application } from 'pixi.js';
+import { EFFECTS, type EffectId } from './audio/songs';
+import { createSound } from './audio/sound';
 import { stepSeconds } from './clock';
 import { type Action, type Flow, next, start } from './flow';
 import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
-import type { World } from './rules/types';
+import type { GameEvent, World } from './rules/types';
 import { createWorld, step } from './rules/world';
 import { FOREST } from './stages/forest';
 import './style.css';
@@ -24,7 +26,12 @@ overlay.className = 'screens';
 stage.append(overlay);
 root.append(stage);
 
-const screens = createScreens(overlay, (action) => act(action));
+const sound = createSound();
+const screens = createScreens(overlay, (action) => {
+  // 音の準備は、ボタンを押した操作の中でしか始められない
+  void sound.unlock();
+  act(action);
+});
 let flow: Flow = start();
 let world: World | null = null;
 /** 押すと動くことが分かるまでの残り。0 になったら案内を出さない */
@@ -62,6 +69,22 @@ async function boot(home: HTMLElement): Promise<void> {
     }
     screens.show(flow);
     if (flow.screen === 'play') screens.guide(guideLeft > 0);
+    playMusic();
+  };
+
+  /** 今の画面に合う曲を流す。止めている間は、曲もそのまま止める */
+  const playMusic = () => {
+    if (flow.screen === 'pause') return sound.pause();
+    if (flow.screen === 'title') sound.bgm('title');
+    else if (flow.screen === 'clear') sound.bgm('clear');
+    else if (flow.screen === 'over' || !world || world.beaten !== null) sound.bgm(null);
+    else sound.bgm(world.phase === 'boss' ? 'boss' : 'forest');
+    sound.resume();
+  };
+
+  const listen = (events: GameEvent[]) => {
+    for (const { type } of events) if (type in EFFECTS) sound.effect(type as EffectId);
+    if (events.some(({ type }) => type === 'boss' || type === 'pop')) playMusic();
   };
 
   /** 遊びを seconds 秒進める */
@@ -73,6 +96,7 @@ async function boot(home: HTMLElement): Promise<void> {
     }
     const events = step(now, move, seconds);
     view.react(events);
+    listen(events);
     if (now.phase === 'lost') act('lost');
     else if (now.phase === 'won') act('won');
   };

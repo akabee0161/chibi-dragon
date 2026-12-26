@@ -147,6 +147,47 @@ export const SCRIPTS = {
       if (resumed.clock <= after.clock) complain('再開しても進みません');
     },
   },
+  /** 音が鳴り、止めると止まり、再開すると続く */
+  sound: {
+    live: true,
+    before: (page) =>
+      page.addInitScript(() => {
+        const Real = window.AudioContext;
+        window.AudioContext = class extends Real {
+          constructor(...args) {
+            super(...args);
+            window.heard = this;
+          }
+        };
+      }),
+    async play(page, _shoot, complain) {
+      const state = () => page.evaluate(() => window.heard?.state);
+      if (await state()) complain('ボタンを押す前に、音の準備をしました');
+      await press(page, 'はじめる');
+      await page.waitForFunction(() => window.heard?.state === 'running', null, { timeout: 5000 });
+      await page.waitForTimeout(1000);
+      await press(page, 'とめる');
+      await page.waitForTimeout(500);
+      if ((await state()) !== 'suspended') complain(`止めても音が ${await state()}`);
+      await press(page, 'つづける');
+      await page.waitForTimeout(500);
+      if ((await state()) !== 'running') complain(`再開しても音が ${await state()}`);
+      console.log('sound: 確かめました');
+    },
+  },
+  /** 音を使えないブラウザでも、無音で遊べる */
+  silent: {
+    live: true,
+    before: (page) =>
+      page.addInitScript(() => {
+        window.AudioContext = undefined;
+      }),
+    async play(page) {
+      await press(page, 'はじめる');
+      await page.waitForFunction(() => window.game.world()?.clock > 1, null, { timeout: 15_000 });
+      console.log('silent: 確かめました');
+    },
+  },
   /** 絵を読み込めないとき */
   broken: {
     broken: true,
