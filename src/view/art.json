@@ -1,0 +1,158 @@
+{
+  "dragon-back-1": {
+    "file": "dragon-back-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 4
+  },
+  "dragon-front-1": {
+    "file": "dragon-front-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 4
+  },
+  "dragon-dizzy-1": {
+    "file": "dragon-dizzy-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 1
+  },
+  "dragon-back-2": {
+    "file": "dragon-back-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "dragon-front-2": {
+    "file": "dragon-front-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "dragon-dizzy-2": {
+    "file": "dragon-dizzy-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 1
+  },
+  "dragon-back-3": {
+    "file": "dragon-back-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 4
+  },
+  "dragon-front-3": {
+    "file": "dragon-front-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 4
+  },
+  "dragon-dizzy-3": {
+    "file": "dragon-dizzy-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 1
+  },
+  "bee": {
+    "file": "bee.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "bee-shooter": {
+    "file": "bee-shooter.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "big-bee": {
+    "file": "big-bee.png",
+    "w": 56,
+    "h": 56,
+    "frames": 2
+  },
+  "beetle": {
+    "file": "beetle.png",
+    "w": 88,
+    "h": 80,
+    "frames": 4
+  },
+  "egg": {
+    "file": "egg.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "bird": {
+    "file": "bird.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "fruit": {
+    "file": "fruit.png",
+    "w": 14,
+    "h": 14,
+    "frames": 1
+  },
+  "big-fruit": {
+    "file": "big-fruit.png",
+    "w": 28,
+    "h": 28,
+    "frames": 1
+  },
+  "fire-1": {
+    "file": "fire-1.png",
+    "w": 8,
+    "h": 10,
+    "frames": 1
+  },
+  "fire-2": {
+    "file": "fire-2.png",
+    "w": 10,
+    "h": 12,
+    "frames": 1
+  },
+  "fire-3": {
+    "file": "fire-3.png",
+    "w": 12,
+    "h": 14,
+    "frames": 1
+  },
+  "feather": {
+    "file": "feather.png",
+    "w": 8,
+    "h": 10,
+    "frames": 1
+  },
+  "foe-shot": {
+    "file": "foe-shot.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "heart": {
+    "file": "heart.png",
+    "w": 14,
+    "h": 14,
+    "frames": 2
+  },
+  "star": {
+    "file": "star.png",
+    "w": 12,
+    "h": 12,
+    "frames": 1
+  },
+  "forest-far": {
+    "file": "forest-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "forest-near": {
+    "file": "forest-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  }
+}
