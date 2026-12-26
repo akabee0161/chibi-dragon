@@ -12,8 +12,8 @@ export interface FoeKind {
 export const FOES: Record<FoeId, FoeKind> = {
   bee: { hp: 2, radius: 10 },
   'bee-shooter': { hp: 2, radius: 10 },
-  'big-bee': { hp: 90, radius: 24 },
-  beetle: { hp: 260, radius: 30 },
+  'big-bee': { hp: 70, radius: 24 },
+  beetle: { hp: 185, radius: 30 },
 };
 
 /** はちの速さ（/秒） */
@@ -53,16 +53,16 @@ export const WARN_SECONDS = 1.0;
 const ENTER_SECONDS = 1.5;
 const degrees = (value: number) => (value * Math.PI) / 180;
 
-const BIG_BEE = { y: 80, left: 50, right: 190, speed: 60, moveSeconds: 1.5, spread: 20 };
+const BIG_BEE = { y: 80, left: 50, right: 190, speed: 40, moveSeconds: 2, spread: 20 };
 const BEETLE = {
   y: 90,
   left: 50,
   right: 190,
-  speed: 55,
+  speed: 40,
   moveSeconds: 3,
   /** 動き始めてから撃つまでの秒数。1.5 秒ごとに 2 発 */
-  shootAt: [0.75, 2.25],
-  spread: 12,
+  shootAt: [1, 2.5],
+  spread: 18,
   chargeSpeed: 380,
   chargeEnd: 400,
   /** ここまで下りる間に、覚えた列へ寄る */

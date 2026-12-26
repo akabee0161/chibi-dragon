@@ -1,0 +1,203 @@
+/** 難しさを測るための、自動の遊び手。画面に見える物だけを、0.5 秒遅れて見る */
+import { HEIGHT, WIDTH } from './foes';
+import type { Carry, Drop, Stage, World } from './types';
+import { DRAGON_RADIUS, createWorld, step } from './world';
+
+export interface BotResult {
+  won: boolean;
+  roadSeconds: number;
+  bossSeconds: number;
+  hits: number;
+  /** 前半・中ボス・後半・ボスで当たった回数 */
+  hitsIn: { front: number; mid: number; back: number; boss: number };
+  fruits: number;
+  /** 中ボスが来たときの木の実 */
+  fruitsAtMid: number;
+  friend: boolean;
+}
+
+const FRAME = 1 / 60;
+const DELAY = 0.5;
+/** 考え直す間隔 */
+const THINK = 0.1;
+const SPEED = 200;
+const MISS = 12;
+const MISS_EVERY = 0.7;
+const LONGEST = 290;
+/** 何秒後までの危なさを見るか */
+const AHEAD = 1.2;
+const HOME_Y = 340;
+/** 見た物を覚えている秒数 */
+const REMEMBER = 2;
+
+/** 種から作る乱数（mulberry32） */
+export function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t = (t + Math.imul(t ^ (t >>> 7), t | 61)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+interface Threat extends Drop {
+  id: number;
+  radius: number;
+}
+
+/** ある瞬間に、画面に見えていた物 */
+interface Sight {
+  threats: Threat[];
+  foes: (Drop & { id: number })[];
+  fruits: Drop[];
+  egg: Drop | null;
+  /** 突進が来る列 */
+  lane: number | null;
+}
+
+const visible = ({ x, y }: Drop) => x > -10 && x < WIDTH + 10 && y > -10 && y < HEIGHT + 10;
+const shotIds = new WeakMap<object, number>();
+let nextShot = -1;
+
+function idOf(shot: object): number {
+  const id = shotIds.get(shot) ?? nextShot--;
+  shotIds.set(shot, id);
+  return id;
+}
+
+function look(world: World): Sight {
+  const foes = world.foes.filter(visible);
+  const charging = foes.find(
+    (foe) => foe.kind === 'beetle' && (foe.pose !== 'normal' || foe.y > 150),
+  );
+  return {
+    threats: [
+      ...foes.map(({ id, x, y, radius }) => ({ id, x, y, radius })),
+      ...world.foeShots
+        .filter(visible)
+        .map((shot) => ({ id: idOf(shot), x: shot.x, y: shot.y, radius: shot.radius })),
+    ],
+    foes: foes.map(({ id, x, y }) => ({ id, x, y })),
+    fruits: world.fruits.map(({ x, y }) => ({ x, y })),
+    egg: world.egg && visible(world.egg) ? { x: world.egg.x, y: world.egg.y } : null,
+    lane: charging ? charging.aimX : null,
+  };
+}
+
+/** 左右にゆれている物なら、これまでに見えた幅。まっすぐ動く物なら null */
+function swing(id: number, memory: Sight[]): { min: number; max: number } | null {
+  const xs = memory.flatMap(({ threats }) => threats.find((t) => t.id === id)?.x ?? []);
+  const moves = xs.slice(1).map((x, i) => x - (xs[i] ?? x));
+  if (!moves.some((d) => d > 0.5) || !moves.some((d) => d < -0.5)) return null;
+  return { min: Math.min(...xs), max: Math.max(...xs) };
+}
+
+/** 今の所から列 x へ動くときの危なさ。前の見え方との差から、動く向きを読む */
+function danger(x: number, dragon: Drop, paths: Track[], lane: number | null): number {
+  let sum = lane !== null && Math.abs(lane - x) < 48 ? 60 : 0;
+  for (const { threat, vx, vy, width } of paths) {
+    let closest = 999;
+    for (let t = DELAY; t <= DELAY + AHEAD; t += 0.15) {
+      const most = SPEED * (t - DELAY);
+      const at = dragon.x + Math.max(-most, Math.min(most, x - dragon.x));
+      const there = width ? Math.max(width.min, Math.min(width.max, at)) : threat.x + vx * t;
+      closest = Math.min(closest, Math.hypot(there - at, threat.y + vy * t - dragon.y));
+    }
+    const gap = closest - threat.radius - DRAGON_RADIUS;
+    if (gap < 14) sum += 30 + (14 - gap);
+  }
+  return sum;
+}
+
+/** 危ない物 1 つの、動きの読み */
+interface Track {
+  threat: Threat;
+  vx: number;
+  vy: number;
+  width: { min: number; max: number } | null;
+}
+
+/** 行きたい所。木の実、たまご、敵の真下の順。動く敵は、遅れて見る分だけ先を読む */
+function wish(dragon: Drop, sight: Sight, before: Sight, between: number): number {
+  const reachable = sight.fruits
+    .filter((fruit) => fruit.y < dragon.y + 10)
+    .sort((a, b) => b.y - a.y)[0];
+  if (reachable) return reachable.x;
+  if (sight.egg) return sight.egg.x;
+  const above = sight.foes
+    .filter((foe) => foe.y < dragon.y - 40)
+    .sort((a, b) => Math.abs(a.x - dragon.x) - Math.abs(b.x - dragon.x))[0];
+  if (!above) return WIDTH / 2;
+  const old = before.foes.find(({ id }) => id === above.id);
+  const ahead = old ? ((above.x - old.x) / between) * DELAY : 0;
+  return Math.max(16, Math.min(WIDTH - 16, above.x + ahead));
+}
+
+/** 行く列を決める。aim は、今ねらっている列 */
+function choose(world: World, aim: number, seen: Sight[], between: number): number {
+  const [before, now] = seen.slice(-2);
+  if (!before || !now) return aim;
+  const { dragon } = world;
+  const goal = wish(dragon, now, before, between);
+  const paths = now.threats.map((threat): Track => {
+    const old = before.threats.find(({ id }) => id === threat.id);
+    const vx = old ? (threat.x - old.x) / between : 0;
+    const vy = old ? (threat.y - old.y) / between : 0;
+    return { threat, vx, vy, width: swing(threat.id, seen) };
+  });
+  let best = aim;
+  let least = Number.POSITIVE_INFINITY;
+  for (let x = 16; x <= WIDTH - 16; x += 8) {
+    const cost =
+      danger(x, dragon, paths, now.lane) + Math.abs(x - goal) * 0.12 + Math.abs(x - aim) * 0.04;
+    if (cost < least) {
+      least = cost;
+      best = x;
+    }
+  }
+  return best;
+}
+
+export function playBot(stage: Stage, carry: Carry, rnd: () => number): BotResult {
+  const world = createWorld(stage, carry);
+  const memory: Sight[] = [];
+  const steps = Math.round(THINK / FRAME);
+  const late = Math.round(DELAY / THINK);
+  const hitsIn = { front: 0, mid: 0, back: 0, boss: 0 };
+  const result = { roadSeconds: 0, bossSeconds: 0, hits: 0, hitsIn, fruitsAtMid: 0 };
+  let aim = world.dragon.x;
+  let miss = 0;
+  let missWait = 0;
+  for (let i = 0; i < LONGEST / FRAME; i++) {
+    if (i % steps === 0) {
+      memory.push(look(world));
+      if (memory.length > late + REMEMBER / THINK) memory.shift();
+      missWait -= THINK;
+      if (missWait <= 0) {
+        missWait = MISS_EVERY;
+        miss = (rnd() * 2 - 1) * MISS;
+      }
+      aim = choose(world, aim, memory.slice(0, -late), THINK);
+    }
+    const most = SPEED * FRAME;
+    const toward = (value: number) => Math.max(-most, Math.min(most, value));
+    const { dragon, phase } = world;
+    const move = { dx: toward(aim + miss - dragon.x), dy: toward(HOME_Y - dragon.y) };
+    for (const { type } of step(world, move, FRAME)) {
+      if (type !== 'hurt') continue;
+      result.hits++;
+      if (phase in hitsIn) hitsIn[phase as keyof typeof hitsIn]++;
+    }
+    if (phase === 'front' && world.phase === 'mid') result.fruitsAtMid = world.carry.fruits;
+    if (world.phase === 'won' || world.phase === 'lost') break;
+    if (world.phase !== 'boss') result.roadSeconds += FRAME;
+    else if (world.beaten === null) result.bossSeconds += FRAME;
+  }
+  return {
+    ...result,
+    won: world.phase === 'won',
+    fruits: world.carry.fruits,
+    friend: world.carry.friends.includes(stage.friend),
+  };
+}

@@ -67,9 +67,11 @@ describe('場面の進み方', () => {
     world.dragon.safe = 999;
     calm(world, 30);
     expect(world.phase).toBe('mid');
+    world.foeShots.push(shotAt(20, 200));
     finishOff(world);
     calm(world, FRAME * 2);
     expect(world.phase).toBe('back');
+    expect(world.foeShots).toHaveLength(0);
     expect(world.clock).toBeLessThan(0.1);
   });
 

@@ -289,6 +289,7 @@ function follow(world: World, events: GameEvent[]): void {
   world.nextSpawn = 0;
   if (phase === 'mid') {
     world.phase = 'back';
+    world.foeShots = [];
   } else if (phase === 'front') {
     world.phase = 'mid';
     addFoe(world, stage.mid, WIDTH / 2, null);
