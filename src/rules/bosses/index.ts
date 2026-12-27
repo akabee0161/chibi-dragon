@@ -5,6 +5,7 @@ import { bigBat } from './big-bat';
 import { bigBee } from './big-bee';
 import { bigLongtail, midLongtail } from './big-longtail';
 import { eagleOwl } from './eagle-owl';
+import { iceEagle } from './ice-eagle';
 import { change } from './moves';
 import { swan } from './swan';
 import { twinButterfly } from './twin-butterfly';
@@ -19,6 +20,7 @@ export const BOSSES: Record<BossId, Boss> = {
   'eagle-owl': eagleOwl,
   'big-longtail': bigLongtail,
   'mid-longtail': midLongtail,
+  'ice-eagle': iceEagle,
 };
 
 export const isBoss = (kind: Foe['kind']): kind is BossId => kind in BOSSES;

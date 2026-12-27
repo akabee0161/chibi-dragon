@@ -1,6 +1,6 @@
 import { count, run, stageOf, types, worldOf } from './testing';
 import type { BossId, Foe, WallSpawn, World } from './types';
-import { addFoe, createWorld } from './world';
+import { addFoe, createWorld, step } from './world';
 
 const FRAME = 1 / 60;
 const SOLID: WallSpawn['blocks'] = ['ice', 'ice', 'ice', 'ice', 'ice', 'ice'];
@@ -229,5 +229,189 @@ describe('大きなシマエナガ', () => {
     world.foeShots = [];
     Object.assign(world.dragon, { x, y, safe: 0 });
     expect(types(run(world, 0.7))).not.toContain('hurt');
+  });
+});
+
+describe('氷の大ワシ', () => {
+  const start = () => {
+    const world = meet('ice-eagle', 'boss');
+    return { world, eagle: world.foes[0] as Foe };
+  };
+  /** 条件がそろうまで進める。20 秒でそろわなければ落とす */
+  const until = (world: World, ready: () => boolean): void => {
+    for (let i = 0; i < 1200 && !ready(); i++) run(world, FRAME);
+    expect(ready()).toBe(true);
+  };
+  const shadowed = () => {
+    const { world, eagle } = start();
+    until(world, () => eagle.mode === 'dive');
+    return { world, eagle };
+  };
+
+  it('3 方向に撃ってから、合図の後に風を吹かせ、吹いている間に羽を 6 枚飛ばす', () => {
+    const { world, eagle } = start();
+    expect(eagle).toMatchObject({ hp: 1000, radius: 34 });
+    until(world, () => world.foeShots.length > 0);
+    expect(world.foeShots).toHaveLength(3);
+    until(world, () => world.wind !== null);
+    let warned = 0;
+    until(world, () => {
+      if (world.wind && world.wind.warn > 0) warned += FRAME;
+      return world.wind?.warn === 0;
+    });
+    expect(warned).toBeGreaterThanOrEqual(0.8);
+    expect(world.foeShots.filter(({ feather }) => feather)).toHaveLength(0);
+    until(world, () => world.foeShots.some(({ feather }) => feather));
+    expect(world.wind?.left).toBeGreaterThan(1);
+    expect(world.foeShots.filter(({ feather }) => feather)).toHaveLength(6);
+  });
+
+  it('風の向きは、毎回変わる', () => {
+    const { world } = start();
+    const pushes: number[] = [];
+    let was: World['wind'] = null;
+    run(world, 45, () => {
+      if (world.wind && world.wind !== was) pushes.push(world.wind.push);
+      was = world.wind;
+    });
+    expect(pushes.length).toBeGreaterThanOrEqual(3);
+    expect(pushes.slice(0, 3)).toEqual([pushes[0], -(pushes[0] ?? 0), pushes[0]]);
+    expect(Math.abs(pushes[0] ?? 0)).toBe(45);
+  });
+
+  it('羽の扇には、じっとしていて当たらない所が、y 340 で 3 か所以上ある', () => {
+    const { world } = start();
+    let fans = 0;
+    let was = false;
+    run(world, 45, () => {
+      const feathers = world.foeShots.filter(({ feather }) => feather);
+      const now = feathers.length === 6;
+      if (now && !was) {
+        fans++;
+        const safe = (x: number) =>
+          feathers.every(({ x: fx, y: fy, vx, vy }) => {
+            const far = Math.abs((x - fx) * vy - (340 - fy) * vx) / Math.hypot(vx, vy);
+            return far > 10;
+          });
+        const wide: number[] = [];
+        let width = 0;
+        for (let x = 12; x <= 229; x++) {
+          if (x <= 228 && safe(x)) width++;
+          else {
+            if (width >= 20) wide.push(width);
+            width = 0;
+          }
+        }
+        expect(wide.length).toBeGreaterThanOrEqual(3);
+      }
+      was = now;
+    });
+    expect(fans).toBeGreaterThanOrEqual(3);
+  });
+
+  it('影が出てから 0.8 秒以上たって降りる。中心にいれば 1 減り、46 離れていれば当たらない', () => {
+    for (const [away, hearts] of [
+      [0, 2],
+      [46, 3],
+    ] as const) {
+      const { world, eagle } = shadowed();
+      expect([eagle.aimX, eagle.aimY]).toEqual([world.dragon.x, world.dragon.y]);
+      world.dragon.x += world.dragon.x < 120 ? away : -away;
+      world.dragon.safe = 0;
+      let waited = 0;
+      while (eagle.gentle > 0) {
+        run(world, FRAME);
+        waited += FRAME;
+      }
+      expect(waited).toBeGreaterThanOrEqual(0.8);
+      run(world, 1);
+      expect(world.dragon.hearts).toBe(hearts);
+    }
+  });
+
+  it.each([
+    [12, 40],
+    [228, 40],
+    [12, 410],
+    [228, 410],
+    [120, 85],
+    [120, 340],
+  ])('(%i, %i) にいても、影が出てから動けばよけられる', (x, y) => {
+    const { world, eagle } = start();
+    until(world, () => {
+      Object.assign(world.dragon, { x, y });
+      return eagle.mode === 'dive';
+    });
+    world.dragon.safe = 0;
+    const way = x < 120 ? 1 : -1;
+    for (let i = 0; i < 30; i++) step(world, { dx: 0, dy: 0 }, FRAME);
+    for (let i = 0; i < 24; i++) step(world, { dx: (way * 200) / 60, dy: 0 }, FRAME);
+    run(world, 2);
+    expect(world.dragon.hearts).toBe(3);
+  });
+
+  it('影が出ている間は、風も弾もない', () => {
+    const { world, eagle } = start();
+    let dives = 0;
+    run(world, 45, () => {
+      if (eagle.mode !== 'dive') return;
+      dives++;
+      expect(world.wind).toBeNull();
+      expect(world.foeShots).toHaveLength(0);
+    });
+    expect(dives).toBeGreaterThan(60);
+  });
+
+  it('飛び去る間と戻る間は、触れても当たらない', () => {
+    const { world, eagle } = start();
+    until(world, () => eagle.mode === 'aside');
+    const follow = (mode: Foe['mode']) => {
+      until(world, () => eagle.mode === mode);
+      while (eagle.mode === mode) {
+        Object.assign(world.dragon, { x: eagle.x, y: Math.max(40, eagle.y), safe: 0 });
+        expect(types(run(world, FRAME))).not.toContain('hurt');
+      }
+    };
+    follow('aside');
+    world.dragon.safe = 9;
+    follow('back');
+    expect(eagle.mode).toBe('move');
+  });
+
+  it('体力が半分を切ると、影を出し直して、続けて 2 回降りる', () => {
+    const dives = (hp: number) => {
+      const { world, eagle } = start();
+      eagle.hp = hp;
+      const spots: number[] = [];
+      let was = '';
+      until(world, () => {
+        if (eagle.mode === 'dive' && was !== 'dive') {
+          spots.push(eagle.aimX);
+          world.dragon.x = 200;
+        }
+        was = eagle.mode;
+        return eagle.mode === 'back';
+      });
+      return spots;
+    };
+    expect(dives(1000)).toHaveLength(1);
+    const [first, second] = dives(499);
+    expect(second).toBe(200);
+    expect(first).not.toBe(200);
+  });
+
+  it('倒した瞬間に風と敵が消えて、その後は当たらない', () => {
+    const blown = start();
+    until(blown.world, () => blown.world.wind?.warn === 0);
+    kill(blown.world, blown.eagle);
+    expect(blown.world.wind).toBeNull();
+
+    const { world, eagle } = shadowed();
+    world.dragon.safe = 0;
+    until(world, () => eagle.gentle === 0);
+    world.dragon.hearts = 3;
+    kill(world, eagle);
+    expect(world.foes).toHaveLength(0);
+    expect(types(run(world, 2))).not.toContain('hurt');
   });
 });

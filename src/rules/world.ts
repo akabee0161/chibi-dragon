@@ -20,7 +20,7 @@ import type {
   World,
 } from './types';
 import { appearWalls, breakWalls, iceAt, iceTouches, moveWalls, wallsDone } from './walls';
-import { blow } from './wind';
+import { blow, startWind } from './wind';
 
 export const DRAGON_RADIUS = 5;
 export const HEARTS = 3;
@@ -186,6 +186,8 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
       spray: (angle, speed) => launch(world, foe, Math.PI / 2 - angle, speed, { feather: true }),
       count: (kind) => world.foes.filter((other) => other.kind === kind && other.hp > 0).length,
       quiet: () => world.foeShots.length === 0,
+      calm: () => world.wind === null,
+      gust: (push, seconds) => startWind(world, { push, seconds }, events),
       call: (kind, x, path) => addFoe(world, kind, x, path),
       bolt: (x) => addBolt(world, x),
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),
@@ -274,6 +276,7 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
   if (foe.kind === world.stage.boss) {
     world.beaten = 0;
     world.bolts = [];
+    world.wind = null;
     world.foeShots = [];
     const { fruits } = world.carry;
     if (fruitsAfterClear(fruits, world.stage.number) > fruits) {

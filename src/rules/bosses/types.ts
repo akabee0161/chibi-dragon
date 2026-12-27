@@ -11,11 +11,15 @@ export interface BossActs {
   call(kind: RoadFoe, x: number, path: Path): void;
   /** x の列に、かみなりを落とす */
   bolt(x: number): void;
+  /** 風を吹かせる。いつもの合図から始まる。push は 1 秒に流す幅で、右が正 */
+  gust(push: number, seconds: number): void;
   warn(): void;
   /** その種類の敵が、今何匹いるか */
   count(kind: FoeId): number;
   /** 敵の弾が、画面に 1 つもないか */
   quiet(): boolean;
+  /** 風が吹いていないか。合図の間も、吹いているとみなす */
+  calm(): boolean;
 }
 
 export interface Boss {

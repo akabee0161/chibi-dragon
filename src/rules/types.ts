@@ -7,7 +7,8 @@ export type BossId =
   | 'big-bat'
   | 'eagle-owl'
   | 'big-longtail'
-  | 'mid-longtail';
+  | 'mid-longtail'
+  | 'ice-eagle';
 export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
 export type FriendId = 'bird' | 'ladybug' | 'firefly' | 'dragonfly' | 'hummingbird';
@@ -96,7 +97,7 @@ export interface Foe extends Drop {
   fruit: boolean;
   pose: 'normal' | 'warn' | 'charge';
   /** 今の動き。path は道筋のとおり、part は 2 つに分かれて離れる間、ほかはボスの動き */
-  mode: 'path' | 'part' | 'enter' | 'move' | 'warn' | 'aside' | 'charge' | 'back' | 'call';
+  mode: 'path' | 'part' | 'enter' | 'move' | 'warn' | 'aside' | 'charge' | 'dive' | 'back' | 'call';
   /** 突進の列。合図を出したときの主人公の x。分かれる間は、分かれた所の x */
   aimX: number;
   /** 横切る帯。合図を出したときの主人公の y */
