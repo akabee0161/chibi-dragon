@@ -16,6 +16,9 @@ interface Start {
   friends?: FriendId[];
 }
 
+/** 助けた後の 5 匹 */
+const ALL: FriendId[] = ['bird', 'ladybug', 'firefly', 'dragonfly', 'hummingbird'];
+
 /** 「ふつう」は、前のステージを終えた木の実の中央値。「少なめ」は、クリアすれば必ず届く数 */
 const STARTS: Start[][] = [
   [
@@ -41,6 +44,53 @@ const STARTS: Start[][] = [
       team: ['ladybug', 'firefly'],
       friends: ['bird', 'ladybug', 'firefly'],
     },
+  ],
+  [
+    {
+      name: 'ふつう・ことりとテントウムシ',
+      fruits: 47,
+      team: ['bird', 'ladybug'],
+      friends: ['bird', 'ladybug', 'firefly'],
+    },
+    {
+      name: '少なめ・ことりとテントウムシ',
+      fruits: 35,
+      team: ['bird', 'ladybug'],
+      friends: ['bird', 'ladybug', 'firefly'],
+    },
+    {
+      name: 'ふつう・テントウムシとホタル',
+      fruits: 47,
+      team: ['ladybug', 'firefly'],
+      friends: ['bird', 'ladybug', 'firefly'],
+    },
+    {
+      name: 'ふつう・ホタルとトンボ',
+      fruits: 47,
+      team: ['firefly', 'dragonfly'],
+      friends: ['bird', 'ladybug', 'firefly', 'dragonfly'],
+    },
+  ],
+  [
+    {
+      name: 'ふつう・ホタルとトンボ',
+      fruits: 64,
+      team: ['firefly', 'dragonfly'],
+      friends: ALL.slice(0, 4),
+    },
+    {
+      name: '少なめ・ホタルとトンボ',
+      fruits: 50,
+      team: ['firefly', 'dragonfly'],
+      friends: ALL.slice(0, 4),
+    },
+    {
+      name: 'ふつう・トンボとハチドリ',
+      fruits: 64,
+      team: ['dragonfly', 'hummingbird'],
+      friends: ALL,
+    },
+    { name: 'ふつう・ことりとハチドリ', fruits: 64, team: ['bird', 'hummingbird'], friends: ALL },
   ],
 ];
 const WORKERS = 2;
@@ -107,7 +157,7 @@ if (partText !== undefined) {
 } else {
   const parts = await Promise.all(Array.from({ length: WORKERS }, (_, i) => inOtherProcess(i)));
   chosen.forEach((stage, s) => {
-    const next = stage.number + 1;
+    const next = Math.min(stage.number + 1, LEVEL_FRUITS.length);
     console.log(`\nステージ ${stage.number}\n`);
     console.log(
       `| 始め | クリア | 道中(秒) | ボス(秒) | 当たった回数 | 前半/中ボス/後半/ボス | 中ボス前に強さ ${next} | 仲間 | 木の実 | 中央値 |`,
@@ -115,7 +165,7 @@ if (partText !== undefined) {
     console.log('|---|---|---|---|---|---|---|---|---|---|');
     (STARTS[stage.number - 1] ?? []).forEach(({ name }, row) => {
       const all = parts.flatMap((part) => part[s]?.[row] ?? []);
-      console.log(report(name, all, LEVEL_FRUITS[stage.number] ?? 0));
+      console.log(report(name, all, LEVEL_FRUITS[next - 1] ?? 0));
     });
   });
 }

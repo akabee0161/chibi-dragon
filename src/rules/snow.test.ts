@@ -250,7 +250,7 @@ describe('氷の大ワシ', () => {
 
   it('3 方向に撃ってから、合図の後に風を吹かせ、吹いている間に羽を 6 枚飛ばす', () => {
     const { world, eagle } = start();
-    expect(eagle).toMatchObject({ hp: 1000, radius: 34 });
+    expect(eagle).toMatchObject({ hp: 1300, radius: 34 });
     until(world, () => world.foeShots.length > 0);
     expect(world.foeShots).toHaveLength(3);
     until(world, () => world.wind !== null);
@@ -394,8 +394,8 @@ describe('氷の大ワシ', () => {
       });
       return spots;
     };
-    expect(dives(1000)).toHaveLength(1);
-    const [first, second] = dives(499);
+    expect(dives(1300)).toHaveLength(1);
+    const [first, second] = dives(649);
     expect(second).toBe(200);
     expect(first).not.toBe(200);
   });

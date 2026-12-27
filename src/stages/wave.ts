@@ -25,6 +25,11 @@ export const wave = (at: number, every: number, xs: number[], look: Look = {}): 
   }));
 };
 
+/** 雲の陰から撃つはち。上から 1/4 で撃つときに、ちょうど雲に重なる */
+const BEHIND = 1.7;
+export const behind = (at: number, xs: number[], fruit: number[] = []): Spawn[] =>
+  wave(at + BEHIND, 0, xs, { shooter: xs.map((_, i) => i), fruit });
+
 /** 横に並んで同時に出る雲。[x, 中の物] の並び */
 export const clouds = (at: number, row: [number, CoverSpawn['hides']][]): CoverSpawn[] =>
   row.map(([x, hides]) => ({ at, x, hides }));

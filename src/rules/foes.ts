@@ -37,7 +37,7 @@ export const FOES: Record<FoeId, FoeKind> = {
   'eagle-owl': boss(840, 34),
   'big-longtail': boss(150, 26),
   'mid-longtail': boss(60, 18),
-  'ice-eagle': boss(1000, 34),
+  'ice-eagle': boss(1300, 34),
   'dark-dragon': boss(220, 22),
   'night-dragon': boss(1400, 40),
 };

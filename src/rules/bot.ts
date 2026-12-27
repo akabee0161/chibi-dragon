@@ -31,7 +31,14 @@ const HOME_Y = 340;
 const REMEMBER = 2;
 /** 突進とかみなりで、列のまん中から離れたい幅 */
 const BEETLE_LANE = 48;
-const BOLT_LANE = 34;
+/** かみなりと炎で、列の端からさらに離れたい幅 */
+const BOLT_APART = 14;
+/** 大ワシが降りる影のまん中から、離れたい幅 */
+const EAGLE_LANE = 58;
+/** 氷の壁に気を付け始める高さの差と、残った氷のまん中から離れたい幅 */
+const WALL_NEAR = 250;
+const ICE_LANE = 27;
+const ICE_WIDTH = 40;
 /** ハクチョウが横切る帯のまん中から、上下に離れたい幅 */
 const SWAN_LANE = 48;
 /** 風に逆らいきれず、流される秒数の分 */
@@ -65,6 +72,8 @@ interface Sight {
   band: number | null;
   /** まだ中の物が分からない雲 */
   covers: Drop[];
+  /** 氷の壁の、1 つずつ */
+  walls: Drop[];
   /** 横へ流す風。合図の間も、吹いている間も見える */
   wind: { push: number; blowing: boolean } | null;
 }
@@ -87,6 +96,7 @@ function look(world: World): Sight {
   const crossing = world.foes.find(
     ({ kind, mode }) => kind === 'swan' && (mode === 'aside' || mode === 'charge'),
   );
+  const diving = world.foes.find(({ kind, mode }) => kind === 'ice-eagle' && mode === 'dive');
   return {
     band: crossing?.aimY ?? null,
     threats: [
@@ -100,9 +110,16 @@ function look(world: World): Sight {
     egg: world.egg && visible(world.egg) ? { x: world.egg.x, y: world.egg.y } : null,
     lanes: [
       ...(charging ? [{ x: charging.aimX, half: BEETLE_LANE }] : []),
-      ...world.bolts.map(({ x }) => ({ x, half: BOLT_LANE, wall: true as const })),
+      ...(diving ? [{ x: diving.aimX, half: EAGLE_LANE }] : []),
+      // 炎の列は広いので、燃える前なら横切って出る
+      ...world.bolts.map(({ x, half, kind, warn }) => ({
+        x,
+        half: half + BOLT_APART,
+        ...(kind === 'thunder' || warn === 0 ? { wall: true as const } : {}),
+      })),
     ],
     covers: world.covers.filter(visible).map(({ x, y }) => ({ x, y })),
+    walls: world.walls.filter(visible).map(({ x, y }) => ({ x, y })),
     wind: world.wind && { push: world.wind.push, blowing: world.wind.warn === 0 },
   };
 }
@@ -167,12 +184,28 @@ function wish(dragon: Drop, sight: Sight, before: Sight, between: number): numbe
   return Math.max(16, Math.min(WIDTH - 16, above.x + ahead));
 }
 
+/** 次にぶつかる氷の列と、通る所。穴があれば近い穴、なければ近い氷の下 */
+function nextWall(dragon: Drop, { walls }: Sight): { ice: Drop[]; way: number } | null {
+  const near = walls.filter(({ y }) => y < dragon.y + 30 && y > dragon.y - WALL_NEAR);
+  const low = Math.max(...near.map(({ y }) => y));
+  const ice = near.filter(({ y }) => low - y < 1);
+  if (ice.length === 0) return null;
+  const columns = Array.from({ length: WIDTH / ICE_WIDTH }, (_, i) => (i + 0.5) * ICE_WIDTH);
+  const holes = columns.filter((column) => ice.every(({ x }) => Math.abs(x - column) > 1));
+  const ways = holes.length > 0 ? holes : columns;
+  return { ice, way: ways.sort((a, b) => Math.abs(a - dragon.x) - Math.abs(b - dragon.x))[0] ?? 0 };
+}
+
 /** 行く列を決める。aim は、今ねらっている列 */
 function choose(world: World, aim: number, seen: Sight[], between: number): number {
   const [before, now] = seen.slice(-2);
   if (!before || !now) return aim;
   const { dragon } = world;
-  const goal = wish(dragon, now, before, between);
+  const wall = nextWall(dragon, now);
+  const goal = wall?.way ?? wish(dragon, now, before, between);
+  // 壁がすぐ上まで来たら、残った氷の下を避ける
+  const closing = wall?.ice.filter(({ y }) => dragon.y - y < 90) ?? [];
+  const lanes = [...now.lanes, ...closing.map(({ x }) => ({ x, half: ICE_LANE }))];
   const paths = now.threats.map((threat): Track => {
     const old = before.threats.find(({ id }) => id === threat.id);
     const vx = old ? (threat.x - old.x) / between : 0;
@@ -183,7 +216,7 @@ function choose(world: World, aim: number, seen: Sight[], between: number): numb
   let least = Number.POSITIVE_INFINITY;
   for (let x = 16; x <= WIDTH - 16; x += 8) {
     const cost =
-      danger(x, dragon, paths, now.lanes) + Math.abs(x - goal) * 0.12 + Math.abs(x - aim) * 0.04;
+      danger(x, dragon, paths, lanes) + Math.abs(x - goal) * 0.12 + Math.abs(x - aim) * 0.04;
     if (cost < least) {
       least = cost;
       best = x;

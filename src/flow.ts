@@ -39,7 +39,7 @@ export interface Result {
   beaten: number | null;
 }
 
-export const STAGE_COUNT = 3;
+export const STAGE_COUNT = 5;
 const TEAM = 2;
 
 /** 画面が変わるだけの操作。残りは next の中で決める */

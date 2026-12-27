@@ -108,7 +108,7 @@ it('「はじめから」は、記録があるときだけ出る', () => {
 
 it('最後のステージのクリアでは、「つぎへ」を出さない', () => {
   const { screens, labels } = setUp();
-  screens.show({ ...start(EMPTY), screen: 'clear', stage: 3 });
+  screens.show({ ...start(EMPTY), screen: 'clear', stage: 5 });
   expect(labels()).toEqual(['もういちど', 'おうちへ']);
 });
 

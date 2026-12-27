@@ -61,7 +61,7 @@ export interface Gust {
 
 export interface Stage {
   /** 背景 */
-  scene: 'forest' | 'cloud' | 'storm';
+  scene: 'forest' | 'cloud' | 'storm' | 'snow' | 'star';
   number: number;
   front: Spawn[];
   eggAt: number;

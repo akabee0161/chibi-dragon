@@ -1,14 +1,9 @@
 /** ステージ 2: 雲。チョウと、中に何かが隠れた雲が出る */
 import type { Spawn, Stage } from '../rules/types';
-import { clouds, inOrder, wave } from './wave';
+import { behind, clouds, inOrder, wave } from './wave';
 
 const BUTTERFLY = { foes: ['butterfly' as const] };
 const MIXED = { foes: ['butterfly' as const, 'bee' as const] };
-
-/** 雲の陰から撃つはち。上から 1/4 で撃つときに、ちょうど雲に重なる */
-const BEHIND = 1.7;
-const behind = (at: number, xs: number[], fruit: number[] = []): Spawn[] =>
-  wave(at + BEHIND, 0, xs, { shooter: xs.map((_, i) => i), fruit });
 
 const front = inOrder<Spawn>(
   // チョウを 1 匹ずつ

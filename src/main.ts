@@ -6,7 +6,7 @@ import { stepSeconds } from './clock';
 import { type Action, type Flow, MENUS, next, start } from './flow';
 import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
-import type { GameEvent, World } from './rules/types';
+import type { GameEvent, Stage, World } from './rules/types';
 import { createWorld, step } from './rules/world';
 import { loadSave, writeSave } from './save';
 import { STAGES } from './stages';
@@ -14,6 +14,9 @@ import './style.css';
 import { loadArt } from './view/assets';
 import { createScreens } from './view/screens';
 import { createStageView } from './view/stage-view';
+
+/** 雪山と星空の曲ができるまでは、嵐の曲を流す */
+const songOf = (scene: Stage['scene']) => (scene === 'snow' || scene === 'star' ? 'storm' : scene);
 
 /** 指の案内は、これだけ動かしたら消す */
 const GUIDE_MOVE = 20;
@@ -91,7 +94,7 @@ async function boot(home: HTMLElement): Promise<void> {
     if (MENUS.has(flow.screen)) sound.bgm('title');
     else if (flow.screen === 'clear') sound.bgm('clear');
     else if (flow.screen === 'over' || !world || world.beaten !== null) sound.bgm(null);
-    else sound.bgm(world.phase === 'boss' ? 'boss' : world.stage.scene);
+    else sound.bgm(world.phase === 'boss' ? 'boss' : songOf(world.stage.scene));
     sound.resume();
   };
 

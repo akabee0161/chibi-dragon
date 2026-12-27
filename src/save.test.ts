@@ -56,7 +56,7 @@ it('storage を取り出すだけで例外になるブラウザでも、読み�
 it('前の版の仲間は消えるが、クリアと木の実は残り、消えた仲間を助け直せる', () => {
   const save = loadSave(having('{"cleared":3,"fruits":47,"friends":["bird","sheep","squirrel"]}'));
   expect(save).toEqual({ cleared: 3, fruits: 47, friends: ['bird'] });
-  expect(openStages(save)).toBe(3);
+  expect(openStages(save)).toBe(4);
   for (const stage of STAGES.slice(1)) {
     const world = createWorld(stage, save, save.friends);
     let events: GameEvent[] = [];
@@ -79,7 +79,9 @@ it('新しい仲間 2 匹も残る', () => {
   expect(loadSave(storage)).toEqual(save);
 });
 
-it('ステージ 3 までの古い保存で、木の実と仲間 3 匹が残る', () => {
+it('ステージ 3 までの古い保存で、木の実と仲間 3 匹が残り、4 番目までが開く', () => {
   const text = '{"cleared":3,"fruits":47,"friends":["bird","ladybug","firefly"]}';
-  expect(loadSave(having(text))).toEqual(JSON.parse(text));
+  const save = loadSave(having(text));
+  expect(save).toEqual(JSON.parse(text));
+  expect(openStages(save)).toBe(4);
 });

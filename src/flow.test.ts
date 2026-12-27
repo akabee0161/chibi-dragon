@@ -54,9 +54,9 @@ it('その画面にない操作は、何も変えない', () => {
 });
 
 describe('ステージを選ぶ', () => {
-  it('クリアした次まで開く。3 つより先はない', () => {
-    expect([0, 1, 2, 3, 9999].map((cleared) => openStages(saveOf({ cleared })))).toEqual([
-      1, 2, 3, 3, 3,
+  it('クリアした次まで開く。5 つより先はない', () => {
+    expect([0, 1, 2, 3, 4, 5, 9999].map((cleared) => openStages(saveOf({ cleared })))).toEqual([
+      1, 2, 3, 4, 5, 5, 5,
     ]);
   });
 
@@ -65,9 +65,9 @@ describe('ステージを選ぶ', () => {
     expect(next(flow, { stage })).toBe(flow);
   });
 
-  it('全部開いていても、4 番目は選べない', () => {
-    const flow = at('stages', { save: saveOf({ cleared: 3 }) });
-    expect(next(flow, { stage: 4 })).toBe(flow);
+  it('全部開いていても、6 番目は選べない', () => {
+    const flow = at('stages', { save: saveOf({ cleared: 5 }) });
+    expect(next(flow, { stage: 6 })).toBe(flow);
   });
 
   it('仲間が 2 匹までなら、全員を連れてすぐ始まる', () => {
@@ -157,7 +157,7 @@ describe('進み具合', () => {
   });
 
   it('最後のステージでは、次へ進まない', () => {
-    const clear = at('clear', { stage: 3, save: saveOf({ cleared: 3 }) });
+    const clear = at('clear', { stage: 5, save: saveOf({ cleared: 5 }) });
     expect(next(clear, 'next')).toBe(clear);
   });
 
