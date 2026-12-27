@@ -1,6 +1,7 @@
 /** 世界を作り、1 コマずつ進める。描画も音も知らない */
 import { moveBoss } from './bosses';
 import { FOES, HEIGHT, SHOOT_LINE, WIDTH, isShooter, pathSpot } from './foes';
+import { TEAM_SIZE, chase, fireFriends } from './friends';
 import { firesOf, fruitsAfterClear, levelOf, lookOf } from './growth';
 import type { Carry, Drop, Foe, FoeId, GameEvent, Move, Path, Spawn, Stage, World } from './types';
 
@@ -15,9 +16,6 @@ const FIRE_SPEED = 260;
 const FIRE_GAP = 10;
 /** 火の玉が出る、口の高さ */
 const MOUTH = 18;
-const FEATHER_EVERY = 0.35;
-const FEATHER_SPEED = 340;
-const FRIEND_SPOT = { x: -26, y: 10 };
 
 const FRUIT_SPEED = 50;
 const FRUIT_REACH = 18;
@@ -39,13 +37,15 @@ export const WIN_SECONDS = 3;
 const limit = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const near = (a: Drop, b: Drop, reach: number) => Math.hypot(a.x - b.x, a.y - b.y) <= reach;
 
-export function createWorld(stage: Stage, carry: Carry): World {
+/** team は連れて行く仲間。決めなければ、先に助けた 2 匹 */
+export function createWorld(stage: Stage, carry: Carry, team = carry.friends): World {
   return {
     stage,
     phase: 'front',
     clock: 0,
     dragon: { x: 120, y: 340, hearts: HEARTS, safe: 0 },
     carry: { fruits: carry.fruits, friends: [...carry.friends] },
+    team: team.slice(0, TEAM_SIZE),
     freeze: 0,
     fires: [],
     foeShots: [],
@@ -58,15 +58,9 @@ export function createWorld(stage: Stage, carry: Carry): World {
     bigFruit: null,
     nextId: 1,
     fireWait: 0,
-    featherWait: 0,
+    friendWaits: [0, 0],
   };
 }
-
-/** 仲間がいる所。主人公の左について飛ぶ */
-export const friendSpot = ({ dragon }: World): Drop => ({
-  x: dragon.x + FRIEND_SPOT.x,
-  y: dragon.y + FRIEND_SPOT.y,
-});
 
 export function addFoe(
   world: World,
@@ -144,21 +138,7 @@ function fire(world: World, dt: number): void {
       world.fires.push({ x, y: dragon.y - MOUTH, vx: 0, vy: -FIRE_SPEED, radius, power });
     }
   }
-  if (carry.friends.length === 0) return;
-  world.featherWait -= dt;
-  if (world.featherWait <= 0) {
-    world.featherWait += FEATHER_EVERY;
-    const { x, y } = friendSpot(world);
-    world.fires.push({
-      x,
-      y: y - 10,
-      vx: 0,
-      vy: -FEATHER_SPEED,
-      radius: 3,
-      power: 1,
-      feather: true,
-    });
-  }
+  fireFriends(world, dt);
 }
 
 function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void {
@@ -178,6 +158,7 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
 }
 
 function advance(world: World, dt: number, events: GameEvent[]): void {
+  for (const shot of world.fires) chase(shot, world.foes, dt);
   for (const shot of [...world.fires, ...world.foeShots]) {
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
@@ -230,7 +211,10 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
 function hatch(world: World, egg: Drop, events: GameEvent[]): void {
   world.egg = null;
   world.carry.friends.push(world.stage.friend);
-  world.featherWait = 0;
+  // もう 2 匹いれば、左と入れ替わる
+  const slot = world.team.length === 1 ? 1 : 0;
+  world.team[slot] = world.stage.friend;
+  world.friendWaits[slot] = 0;
   events.push({ type: 'friend', x: egg.x, y: egg.y });
 }
 
@@ -275,7 +259,7 @@ const inside = ({ x, y }: Drop, margin: number) =>
   x > -margin && x < WIDTH + margin && y > -margin && y < HEIGHT + margin;
 
 function tidy(world: World): void {
-  world.fires = world.fires.filter((shot) => inside(shot, 10));
+  world.fires = world.fires.filter((shot) => inside(shot, 10) && (shot.life ?? 1) > 0);
   world.foeShots = world.foeShots.filter((shot) => inside(shot, 10));
   world.foes = world.foes.filter((foe) => !foe.path || inside(foe, 25));
   world.fruits = world.fruits.filter((fruit) => inside(fruit, 10));

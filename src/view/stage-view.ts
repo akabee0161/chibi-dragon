@@ -1,9 +1,10 @@
 /** 世界を絵にする。世界を読むだけで、書き換えない */
 import type { Application } from 'pixi.js';
 import { HEIGHT, WIDTH } from '../rules/foes';
+import { SLOTS, friendSpot } from '../rules/friends';
 import { type Look, levelOf, lookOf } from '../rules/growth';
 import type { Carry, Foe, FoeId, GameEvent, World } from '../rules/types';
-import { GROW_SECONDS, friendSpot } from '../rules/world';
+import { GROW_SECONDS } from '../rules/world';
 import type { Art, ArtName } from './assets';
 import { drawHud } from './hud';
 import { createPainter } from './painter';
@@ -203,11 +204,13 @@ export function createStageView(app: Application, art: Art): StageView {
       drawThings(world);
       const fire = `fire-${lookOf(levelOf(world.carry.fruits))}` as const;
       for (const shot of world.fires) {
-        paint.put(art[shot.feather ? 'feather' : fire][0], shot.x, shot.y);
+        paint.put(art[shot.from ? 'feather' : fire][0], shot.x, shot.y);
       }
       for (const foe of world.foes) drawFoe(foe, seconds);
-      if (!over && world.carry.friends.includes('bird')) {
-        const { x, y } = friendSpot(world);
+      for (const slot of over ? [] : SLOTS) {
+        // ひつじとリスの絵は、まだ無い
+        if (world.team[slot] !== 'bird') continue;
+        const { x, y } = friendSpot(world, slot);
         // 主人公と同じく、飛ぶ間はうしろ姿、育つ瞬間は正面
         const view = world.freeze > 0 ? 'bird-front' : 'bird-back';
         paint.put(frame(view, FLAPS), x, y + Math.sin(time * 4) * 1.5);

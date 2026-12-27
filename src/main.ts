@@ -62,15 +62,14 @@ async function boot(home: HTMLElement): Promise<void> {
 
   act = (action) => {
     const before = flow;
-    const team = world?.carry.friends.slice(0, 2) ?? [];
-    flow = next(flow, action, world ? { carry: world.carry, team } : undefined);
+    flow = next(flow, action, world ?? undefined);
     // 選ぶ画面ができるまでは、題とステージ 1 の間を直に行き来する
     if (flow.screen === 'stages') flow = next(flow, action === 'start' ? { stage: 1 } : 'back');
     if (flow === before) return;
     input.reset();
     if (flow.screen === 'title') world = null;
     if (action === 'start' || action === 'again') {
-      world = createWorld(FOREST, flow.save);
+      world = createWorld(FOREST, flow.save, flow.team);
       view.clear();
     }
     screens.show(flow);

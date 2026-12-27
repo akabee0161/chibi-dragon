@@ -175,7 +175,7 @@ describe('仲間', () => {
     expect(count(events, 'friend')).toBe(1);
     expect(world.egg).toBeNull();
     expect(world.carry.friends).toEqual(['bird']);
-    expect(world.fires.some((shot) => shot.feather)).toBe(true);
+    expect(world.fires.some((shot) => shot.from === 'bird')).toBe(true);
   });
 
   it('逃すと、後半にもう一度だけ出る', () => {

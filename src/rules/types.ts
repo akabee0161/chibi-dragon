@@ -44,8 +44,10 @@ export interface Shot extends Drop {
   vy: number;
   radius: number;
   power: number;
-  /** 仲間のことりが撃った羽 */
-  feather?: true;
+  /** 撃った仲間。主人公の火の玉なら無い */
+  from?: FriendId;
+  /** 敵を追う弾が、消えるまでの秒数 */
+  life?: number;
 }
 
 export interface Foe extends Drop {
@@ -79,6 +81,8 @@ export interface World {
   clock: number;
   dragon: { x: number; y: number; hearts: number; safe: number };
   carry: Carry;
+  /** 連れている仲間。0 番が左、1 番が右 */
+  team: FriendId[];
   /** 成長の間、止まっている残りの秒数 */
   freeze: number;
   fires: Shot[];
@@ -96,7 +100,8 @@ export interface World {
   bigFruit: Drop | null;
   nextId: number;
   fireWait: number;
-  featherWait: number;
+  /** 左右の仲間が、次に撃つまでの秒数 */
+  friendWaits: [number, number];
 }
 
 export interface GameEvent {
