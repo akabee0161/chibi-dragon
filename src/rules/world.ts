@@ -1,5 +1,5 @@
 /** 世界を作り、1 コマずつ進める。描画も音も知らない */
-import { addBolt, boltTouches, moveBolts } from './bolts';
+import { addBolt, addFlame, boltTouches, moveBolts } from './bolts';
 import { BOSSES, isBoss, moveBoss } from './bosses';
 import { appearCovers, coverAt, coversDone, moveCovers, takeOpened } from './covers';
 import { AREA, FOES, HEIGHT, SHOOT_LINE, START_Y, WIDTH, isShooter, limit, pathSpot } from './foes';
@@ -190,6 +190,8 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
       gust: (push, seconds) => startWind(world, { push, seconds }, events),
       call: (kind, x, path) => addFoe(world, kind, x, path),
       bolt: (x) => addBolt(world, x),
+      flame: (x) => addFlame(world, x),
+      drop: (side, speed) => launch(world, { x: foe.x + side, y: foe.y }, Math.PI / 2, speed),
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),
     });
     return;
@@ -278,6 +280,11 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
     world.bolts = [];
     world.wind = null;
     world.foeShots = [];
+    // 呼んだ敵も、一緒に消える
+    for (const other of world.foes) {
+      if (other !== foe && other.hp > 0) events.push({ type: 'pop', x: other.x, y: other.y });
+      other.hp = 0;
+    }
     const { fruits } = world.carry;
     if (fruitsAfterClear(fruits, world.stage.number) > fruits) {
       world.bigFruit = { x: foe.x, y: foe.y };

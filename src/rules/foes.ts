@@ -28,6 +28,7 @@ export const FOES: Record<FoeId, FoeKind> = {
   bat: { ...BEE, hp: 3, speed: 90 },
   'longtail-pair': { ...BEE, hp: 4, radius: 14, speed: 60 },
   longtail: { ...BEE, radius: 9 },
+  swallow: { ...BEE, hp: 3, speed: 100 },
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
   'twin-butterfly': boss(60, 20),
@@ -37,6 +38,8 @@ export const FOES: Record<FoeId, FoeKind> = {
   'big-longtail': boss(150, 26),
   'mid-longtail': boss(60, 18),
   'ice-eagle': boss(1000, 34),
+  'dark-dragon': boss(220, 22),
+  'night-dragon': boss(1400, 40),
 };
 
 export const START_Y = -20;
@@ -48,6 +51,9 @@ const SWOOP_OUT = 16;
 const SWOOP_DOWN = HEIGHT + 30 - SWOOP_TOP;
 /** 弧を下りきるまでの秒数 */
 const SWOOP_SECONDS = 5.6;
+
+/** 斜めの道筋の、1 下りる間に横へ動く幅と、表の x を通る高さと、横の端からの出っぱり */
+const SLANT = { across: 0.7, y: 340, out: 16 };
 
 /** 道筋の上の、age 秒後の位置 */
 export function pathSpot(
@@ -64,6 +70,13 @@ export function pathSpot(
   if (path === 'sway') {
     const turn = (Math.PI * 2 * age) / sway.seconds;
     return { x: homeX + sway.width * Math.sin(turn), y: START_Y + speed * age };
+  }
+  if (path === 'slant-left' || path === 'slant-right') {
+    const way = path === 'slant-right' ? 1 : -1;
+    // 画面の横の端か、上の端の、低い方から入る
+    const room = (way > 0 ? homeX : WIDTH - homeX) + SLANT.out;
+    const y = Math.max(START_Y, SLANT.y - room / SLANT.across) + speed * age;
+    return { x: homeX + way * SLANT.across * (y - SLANT.y), y };
   }
   const turn = (Math.min(1, age / SWOOP_SECONDS) * Math.PI) / 2;
   const from = path === 'swoop-left' ? -SWOOP_OUT : WIDTH + SWOOP_OUT;

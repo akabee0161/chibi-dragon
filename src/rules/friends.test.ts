@@ -1,4 +1,5 @@
 import { FOREST } from '../stages/forest';
+import { THUNDER } from './bolts';
 import { playBot, seeded } from './bot';
 import { friendSpot } from './friends';
 import { count, run, shotAt, stageOf, worldOf } from './testing';
@@ -240,7 +241,7 @@ describe('ハチドリ', () => {
     const { x, y } = friendSpot(world, slot);
     const [close, far] = [shotAt(x + 9, y), shotAt(x + 30, y)];
     world.foeShots.push(close, far);
-    world.bolts.push({ x, warn: 1, left: 0.4 });
+    world.bolts.push({ x, ...THUNDER, warn: 1, left: 0.4 });
     const events = run(world, FRAME);
     expect(world.foeShots).toEqual([far]);
     expect(count(events, 'swat')).toBe(1);

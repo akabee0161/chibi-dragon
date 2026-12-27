@@ -1,4 +1,4 @@
-import { BOLT_HALF, columnsFor } from './bolts';
+import { BOLT_HALF, THUNDER, columnsFor } from './bolts';
 import { count, run, shotAt, types, worldOf } from './testing';
 import type { BossId, Foe, Gust, World } from './types';
 import { addFoe, step } from './world';
@@ -150,7 +150,7 @@ describe('かみなり', () => {
     const world = worldOf();
     world.fireWait = 9999;
     world.dragon.x = x + aside;
-    world.bolts.push({ x, warn: 1, left: 0.4 });
+    world.bolts.push({ x, ...THUNDER, warn: 1, left: 0.4 });
     return world;
   };
 
@@ -171,7 +171,7 @@ describe('かみなり', () => {
 
   it('同時に落ちても、鳴るのは 1 回', () => {
     const world = strike(100, 60);
-    world.bolts.push({ x: 20, warn: 1, left: 0.4 });
+    world.bolts.push({ x: 20, ...THUNDER, warn: 1, left: 0.4 });
     expect(count(run(world, 2), 'thunder')).toBe(1);
   });
 
@@ -204,7 +204,7 @@ describe('かみなり', () => {
     world.dragon.hearts = 1;
     run(world, 0.99);
     world.foeShots.push(shotAt(100, 340));
-    world.bolts[0] = { x: 100, warn: 0.001, left: 0.4 };
+    world.bolts[0] = { x: 100, ...THUNDER, warn: 0.001, left: 0.4 };
     const events = run(world, 1);
     expect(count(events, 'lost')).toBe(1);
     expect(count(events, 'hurt')).toBe(1);

@@ -7,10 +7,14 @@ export interface BossActs {
   aim(turn: number): void;
   /** 決まった向きへ羽を飛ばす。真下が 0、右が正（ラジアン） */
   spray(angle: number, speed: number): void;
+  /** 体のまん中から side だけ横の所から、真下へ撃つ */
+  drop(side: number, speed: number): void;
   /** 道中の敵を呼ぶ */
   call(kind: RoadFoe, x: number, path: Path): void;
   /** x の列に、かみなりを落とす */
   bolt(x: number): void;
+  /** x の列に、炎を吹く */
+  flame(x: number): void;
   /** 風を吹かせる。いつもの合図から始まる。push は 1 秒に流す幅で、右が正 */
   gust(push: number, seconds: number): void;
   warn(): void;

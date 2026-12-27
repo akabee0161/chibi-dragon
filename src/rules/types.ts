@@ -1,4 +1,11 @@
-export type RoadFoe = 'bee' | 'bee-shooter' | 'butterfly' | 'bat' | 'longtail-pair' | 'longtail';
+export type RoadFoe =
+  | 'bee'
+  | 'bee-shooter'
+  | 'butterfly'
+  | 'bat'
+  | 'longtail-pair'
+  | 'longtail'
+  | 'swallow';
 export type BossId =
   | 'big-bee'
   | 'beetle'
@@ -8,9 +15,19 @@ export type BossId =
   | 'eagle-owl'
   | 'big-longtail'
   | 'mid-longtail'
-  | 'ice-eagle';
+  | 'ice-eagle'
+  | 'dark-dragon'
+  | 'night-dragon';
 export type FoeId = RoadFoe | BossId;
-export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
+/** slant は斜めにまっすぐで、x は主人公の始めの高さ（y 340）を通る所 */
+export type Path =
+  | 'down'
+  | 'sway'
+  | 'swoop-left'
+  | 'swoop-right'
+  | 'snake'
+  | 'slant-left'
+  | 'slant-right';
 export type FriendId = 'bird' | 'ladybug' | 'firefly' | 'dragonfly' | 'hummingbird';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
@@ -122,6 +139,15 @@ export interface Cover extends Drop {
   hides: CoverSpawn['hides'];
 }
 
+/** 縦いっぱいの列。かみなりと炎。half は幅の半分 */
+export interface Bolt {
+  x: number;
+  half: number;
+  kind: 'thunder' | 'flame';
+  warn: number;
+  left: number;
+}
+
 /** 氷の壁の 1 つ。fruit は木の実入り */
 export interface Ice extends Drop {
   id: number;
@@ -150,7 +176,7 @@ export interface World {
   /** 吹いている風。warn が残っている間は合図だけ */
   wind: { push: number; warn: number; left: number } | null;
   /** かみなりの列。warn が 0 になると落ち、left の間続く */
-  bolts: { x: number; warn: number; left: number }[];
+  bolts: Bolt[];
   fruits: Drop[];
   egg: (Drop & { hp: number }) | null;
   /** 今の場面の表で、次に出す行 */
@@ -181,6 +207,7 @@ export interface GameEvent {
     | 'warn'
     | 'wind'
     | 'thunder'
+    | 'flame'
     | 'stronger'
     | 'grow'
     | 'friend'

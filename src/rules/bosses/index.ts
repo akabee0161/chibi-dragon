@@ -4,9 +4,11 @@ import { beetle } from './beetle';
 import { bigBat } from './big-bat';
 import { bigBee } from './big-bee';
 import { bigLongtail, midLongtail } from './big-longtail';
+import { darkDragon } from './dark-dragon';
 import { eagleOwl } from './eagle-owl';
 import { iceEagle } from './ice-eagle';
 import { change } from './moves';
+import { nightDragon } from './night-dragon';
 import { swan } from './swan';
 import { twinButterfly } from './twin-butterfly';
 import type { Boss, BossActs } from './types';
@@ -21,6 +23,8 @@ export const BOSSES: Record<BossId, Boss> = {
   'big-longtail': bigLongtail,
   'mid-longtail': midLongtail,
   'ice-eagle': iceEagle,
+  'dark-dragon': darkDragon,
+  'night-dragon': nightDragon,
 };
 
 export const isBoss = (kind: Foe['kind']): kind is BossId => kind in BOSSES;
