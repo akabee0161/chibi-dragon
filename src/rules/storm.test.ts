@@ -211,9 +211,9 @@ describe('かみなり', () => {
   });
 });
 
-describe('かみなり雲の王さま', () => {
+describe('王冠をかぶったミミズク', () => {
   it('3 方向を 2 回撃ってから、列を 0.8 秒以上光らせて落とす。半分を切ると 3 本', () => {
-    const world = meet('thunder-king', 'boss');
+    const world = meet('eagle-owl', 'boss');
     const king = world.foes[0] as Foe;
     world.dragon.x = 60;
     let shots = 0;
@@ -237,7 +237,7 @@ describe('かみなり雲の王さま', () => {
   });
 
   it('弾は 12 発まで、速さは 106.5 以下', () => {
-    const world = meet('thunder-king', 'boss');
+    const world = meet('eagle-owl', 'boss');
     run(world, 40, () => {
       expect(world.foeShots.length).toBeLessThanOrEqual(12);
       for (const { vx, vy } of world.foeShots) {
@@ -247,7 +247,7 @@ describe('かみなり雲の王さま', () => {
   });
 
   it('倒すと、残ったかみなりも消えて当たらない', () => {
-    const world = meet('thunder-king', 'boss');
+    const world = meet('eagle-owl', 'boss');
     while (world.bolts.length === 0) run(world, FRAME);
     world.dragon.safe = 0;
     world.foeShots = [];

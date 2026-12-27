@@ -28,8 +28,8 @@ describe('ボスの体力', () => {
 
   it('双子は 2 匹で 1 本。1 匹倒すと半分になり、増え直さない', () => {
     const world = worldOf();
-    addFoe(world, 'twin-puff', 70, null);
-    addFoe(world, 'twin-puff', 170, null);
+    addFoe(world, 'twin-butterfly', 70, null);
+    addFoe(world, 'twin-butterfly', 170, null);
     expect(bossPart(world)).toBe(1);
     world.foes.pop();
     expect(bossPart(world)).toBe(0.5);

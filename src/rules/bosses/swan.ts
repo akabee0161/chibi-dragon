@@ -1,4 +1,4 @@
-/** 雲のクジラ。ゆっくり動いて撃ち、ふくらんでから、潮を扇に吹く */
+/** 大きなハクチョウ。ゆっくり動いて撃ち、ふくらんでから、潮を扇に吹く */
 import { WARN_SECONDS, change, degrees, drift } from './moves';
 import type { Boss } from './types';
 
@@ -10,7 +10,7 @@ const MOVE_SECONDS = 5;
 const SPREAD = 18;
 const SPOUT = { count: 8, every: 18, speed: 70 };
 
-export const whale: Boss = {
+export const swan: Boss = {
   homeY: 85,
   move(foe, _dragonX, dt, acts) {
     drift(foe, AREA, dt);

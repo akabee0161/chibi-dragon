@@ -1,4 +1,4 @@
-/** かみなり雲の王さま。3 方向へ撃ち、列を光らせてから、かみなりを落とす */
+/** 王冠をかぶったミミズク。3 方向へ撃ち、列を光らせてから、かみなりを落とす */
 import { columnsFor } from '../bolts';
 import { WARN_SECONDS, change, degrees, drift } from './moves';
 import type { Boss } from './types';
@@ -11,7 +11,7 @@ const SPREAD = 20;
 /** かみなりが落ちている間は、次の動きを始めない */
 const STRIKE_SECONDS = 0.4;
 
-export const thunderKing: Boss = {
+export const eagleOwl: Boss = {
   homeY: 90,
   move(foe, dragonX, dt, acts) {
     if (foe.mode === 'warn') {

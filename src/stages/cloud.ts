@@ -1,9 +1,9 @@
-/** ステージ 2: 雲。わたぐもと、中に何かが隠れた雲が出る */
+/** ステージ 2: 雲。チョウと、中に何かが隠れた雲が出る */
 import type { Spawn, Stage } from '../rules/types';
 import { clouds, inOrder, wave } from './wave';
 
-const PUFF = { foes: ['puff' as const] };
-const MIXED = { foes: ['puff' as const, 'bee' as const] };
+const BUTTERFLY = { foes: ['butterfly' as const] };
+const MIXED = { foes: ['butterfly' as const, 'bee' as const] };
 
 /** 雲の陰から撃つはち。上から 1/4 で撃つときに、ちょうど雲に重なる */
 const BEHIND = 1.7;
@@ -11,16 +11,16 @@ const behind = (at: number, xs: number[], fruit: number[] = []): Spawn[] =>
   wave(at + BEHIND, 0, xs, { shooter: xs.map((_, i) => i), fruit });
 
 const front = inOrder<Spawn>(
-  // わたぐもを 1 匹ずつ
-  wave(1, 1.9, [120, 70, 170], { ...PUFF, fruit: [0, 2] }),
+  // チョウを 1 匹ずつ
+  wave(1, 1.9, [120, 70, 170], { ...BUTTERFLY, fruit: [0, 2] }),
   // 7.5 秒に、雲が 3 つ
-  // はちとわたぐもの混ざった列
+  // はちとチョウの混ざった列
   wave(11, 0.5, [40, 200, 93, 147], { ...MIXED, fruit: [1, 2] }),
   // 14 秒に、雲の陰から撃つはち
   behind(14, [60, 180], [0]),
   // ゆれる列。この間に、たまごが来る
-  wave(18.5, 1.1, [70, 70, 70], { ...PUFF, path: 'sway', fruit: [1] }),
-  wave(22.5, 1.1, [165, 165, 165], { ...PUFF, path: 'sway', fruit: [2] }),
+  wave(18.5, 1.1, [70, 70, 70], { ...BUTTERFLY, path: 'sway', fruit: [1] }),
+  wave(22.5, 1.1, [165, 165, 165], { ...BUTTERFLY, path: 'sway', fruit: [2] }),
   // 左右からの弧
   wave(26.5, 0.7, [180, 180, 180, 180], { path: 'swoop-left', fruit: [2] }),
   wave(30.5, 0.7, [60, 60, 60, 60], { path: 'swoop-right' }),
@@ -37,8 +37,8 @@ const back = inOrder<Spawn>(
   wave(8, 0.8, [190, 190, 190], { path: 'swoop-left', fruit: [1] }),
   wave(8, 0.8, [50, 50, 50], { path: 'swoop-right' }),
   // ゆれる列が 2 本
-  wave(13, 1.1, [64, 64], { ...PUFF, path: 'sway' }),
-  wave(15, 1.1, [176, 176], { ...PUFF, path: 'sway', fruit: [1] }),
+  wave(13, 1.1, [64, 64], { ...BUTTERFLY, path: 'sway' }),
+  wave(15, 1.1, [176, 176], { ...BUTTERFLY, path: 'sway', fruit: [1] }),
   // 撃つはちの V 字
   wave(19, 0.3, [120, 68, 172], { shooter: [1, 2] }),
   wave(22, 0.5, [30, 210, 85, 155], { ...MIXED, fruit: [3] }),
@@ -46,7 +46,7 @@ const back = inOrder<Spawn>(
   behind(26, [120]),
   // 最後の大きな列
   wave(31, 0, [36, 92, 148, 204], { ...MIXED }),
-  wave(34, 0.8, [120, 120, 120], { ...PUFF, path: 'sway', fruit: [1] }),
+  wave(34, 0.8, [120, 120, 120], { ...BUTTERFLY, path: 'sway', fruit: [1] }),
   wave(38, 0.2, [120, 68, 172, 18, 222], { shooter: [0] }),
 );
 
@@ -61,7 +61,7 @@ export const CLOUD: Stage = {
     front: inOrder(
       clouds(7.5, [
         [50, 'fruit'],
-        [120, 'puff'],
+        [120, 'butterfly'],
         [190, null],
       ]),
       clouds(14, [
@@ -72,22 +72,22 @@ export const CLOUD: Stage = {
     back: inOrder(
       clouds(1, [
         [36, 'fruit'],
-        [92, 'puff'],
-        [148, 'puff'],
+        [92, 'butterfly'],
+        [148, 'butterfly'],
         [204, 'fruit'],
       ]),
       clouds(26, [
         [28, 'fruit'],
         [74, 'bee'],
         [120, null],
-        [166, 'puff'],
+        [166, 'butterfly'],
         [212, null],
       ]),
     ),
   },
-  friend: 'sheep',
-  mid: 'twin-puff',
-  boss: 'whale',
+  friend: 'ladybug',
+  mid: 'twin-butterfly',
+  boss: 'swan',
   frontSeconds: 45,
   backSeconds: 40,
 };

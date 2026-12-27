@@ -21,8 +21,8 @@ const withSave = (save) => (page) =>
   page.addInitScript((text) => {
     localStorage.setItem('chibi-dragon:save:v1', text);
   }, JSON.stringify(save));
-const TWO = { cleared: 2, fruits: 28, friends: ['bird', 'sheep'] };
-const THREE = { cleared: 3, fruits: 47, friends: ['bird', 'sheep', 'squirrel'] };
+const TWO = { cleared: 2, fruits: 28, friends: ['bird', 'ladybug'] };
+const THREE = { cleared: 3, fruits: 47, friends: ['bird', 'ladybug', 'firefly'] };
 
 /** 当たらずに、phase まで進める */
 const skipTo = (page, phase) =>
@@ -181,7 +181,7 @@ const watch = (page, seconds) =>
 async function cloudTour(page, shoot, complain) {
   await begin(page, 'くも');
   await watch(page, 4.6);
-  await shoot('puff');
+  await shoot('butterfly');
   await watch(page, 5.6);
   await shoot('covers');
   await advance(page, 3);
@@ -265,13 +265,13 @@ async function picks(page, shoot, complain) {
   await advance(page, 0.1);
   await check('stages');
   await press(page, 'あらし');
-  await press(page, 'かみなりリス');
+  await press(page, 'ホタル');
   await advance(page, 0.1);
   await check('friends');
   await press(page, 'しゅっぱつ');
   await advance(page, 0.5);
   const team = await page.evaluate(() => window.game.world().team.join());
-  if (team !== 'sheep,squirrel') complain(`選んだ組と違います: ${team}`);
+  if (team !== 'ladybug,firefly') complain(`選んだ組と違います: ${team}`);
 }
 const tours = Object.fromEntries(
   Object.entries(SIZES).map(([name, [width, height]]) => [name, { width, height, play: tour }]),

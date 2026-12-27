@@ -31,15 +31,15 @@ const BLINKS = 5;
 /** 終わりの場面で、主人公が出る所 */
 const ENDING = { x: 120, y: 178, seconds: 0.5 };
 const LANE = { color: 0xe2453c, half: 34 };
-const SHOTS: Record<FriendId, ArtName> = { bird: 'feather', sheep: 'wool', squirrel: 'spark' };
+const SHOTS: Record<FriendId, ArtName> = { bird: 'feather', ladybug: 'petal', firefly: 'glow' };
 const SCENES = STAGES.map(({ scene }) => scene);
 /** 合図の姿がある敵と、そのコマを替える速さ。色が大きく変わる物は、点滅が 1 秒に 3 回を超えない速さにする */
 const WARN_SPEED: Partial<Record<FoeId, number>> = {
   beetle: 16,
-  'twin-puff': 5,
-  whale: 10,
+  'twin-butterfly': 5,
+  swan: 10,
   'big-bat': 10,
-  'thunder-king': 5,
+  'eagle-owl': 5,
 };
 
 /** 少しの間だけ見える物。part は 0〜1 で、どこまで進んだか */
@@ -154,7 +154,7 @@ export function createStageView(app: Application, art: Art): StageView {
     const warn = foe.pose === 'warn';
     const shake = warn ? (Math.floor(time * 20) % 2) * 3 - 1.5 : 0;
     const bright = warn && Math.floor(time * 10) % 2 === 0;
-    const texture = frame(foe.kind, warn ? 24 : foe.kind === 'puff' ? 4 : 14);
+    const texture = frame(foe.kind, warn ? 24 : foe.kind === 'butterfly' ? 6 : 14);
     paint.put(texture, foe.x + shake, foe.y, bright ? { ...look, scale: 1.08 } : look);
   }
 
@@ -280,7 +280,7 @@ export function createStageView(app: Application, art: Art): StageView {
     react(events) {
       for (const { type, x, y } of events) {
         if (type === 'pop') spinAway(x, y);
-        else if (type === 'poof') burst(x, y, 8, 30, 0.4, 'wool');
+        else if (type === 'poof') burst(x, y, 8, 30, 0.4, 'cloud-bit');
         else if (type === 'fruit') burst(x, y, 4, 16, 0.35);
         else if (type === 'friend') burst(x, y, 10, 44, 0.8);
         else if (type === 'stronger') burst(x, y, 8, 40, 0.6);

@@ -24,9 +24,9 @@ it('番号の順に、選べる数だけある', () => {
   expect(STAGES.map(({ number }) => number)).toEqual([1, 2, 3]);
   expect(STAGES).toHaveLength(STAGE_COUNT);
   expect(STAGES.map(({ scene }) => scene)).toEqual(['forest', 'cloud', 'storm']);
-  expect(STAGES.map(({ friend }) => friend)).toEqual(['bird', 'sheep', 'squirrel']);
-  expect(STAGES.map(({ mid }) => mid)).toEqual(['big-bee', 'twin-puff', 'big-bat']);
-  expect(STAGES.map(({ boss }) => boss)).toEqual(['beetle', 'whale', 'thunder-king']);
+  expect(STAGES.map(({ friend }) => friend)).toEqual(['bird', 'ladybug', 'firefly']);
+  expect(STAGES.map(({ mid }) => mid)).toEqual(['big-bee', 'twin-butterfly', 'big-bat']);
+  expect(STAGES.map(({ boss }) => boss)).toEqual(['beetle', 'swan', 'eagle-owl']);
 });
 
 describe.each(halves)('%s の %s', (_, phase, stage) => {
@@ -76,7 +76,11 @@ it.each([
 });
 
 it('最初の 5 秒は、新しい敵だけを見せる', () => {
-  expect(STAGES.map((stage) => [...kindsBefore(stage, 5)])).toEqual([['bee'], ['puff'], ['bat']]);
+  expect(STAGES.map((stage) => [...kindsBefore(stage, 5)])).toEqual([
+    ['bee'],
+    ['butterfly'],
+    ['bat'],
+  ]);
 });
 
 describe('森', () => {

@@ -25,8 +25,8 @@ interface Friend {
 
 const FRIENDS: Record<FriendId, Friend> = {
   bird: { every: 0.35, speed: 340, power: 1, radius: 3, leans: [0] },
-  sheep: { every: 0.6, speed: 240, power: 1, radius: 4, leans: [-15, 0, 15] },
-  squirrel: { every: 0.7, speed: 200, power: 2, radius: 4, leans: [0], life: 3 },
+  ladybug: { every: 0.6, speed: 240, power: 1, radius: 4, leans: [-15, 0, 15] },
+  firefly: { every: 0.7, speed: 200, power: 2, radius: 4, leans: [0], life: 3 },
 };
 
 /** 追う弾が 1 秒に曲がれる角度 */

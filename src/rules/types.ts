@@ -1,8 +1,8 @@
-export type RoadFoe = 'bee' | 'bee-shooter' | 'puff' | 'bat';
-export type BossId = 'big-bee' | 'beetle' | 'twin-puff' | 'whale' | 'big-bat' | 'thunder-king';
+export type RoadFoe = 'bee' | 'bee-shooter' | 'butterfly' | 'bat';
+export type BossId = 'big-bee' | 'beetle' | 'twin-butterfly' | 'swan' | 'big-bat' | 'eagle-owl';
 export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
-export type FriendId = 'bird' | 'sheep' | 'squirrel';
+export type FriendId = 'bird' | 'ladybug' | 'firefly';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
 export interface Spawn {
@@ -17,7 +17,7 @@ export interface Spawn {
 export interface CoverSpawn {
   at: number;
   x: number;
-  hides: 'puff' | 'bee' | 'fruit' | null;
+  hides: 'butterfly' | 'bee' | 'fruit' | null;
 }
 
 /** 風。at に吹き始める。合図はその 1 秒前から。push は 1 秒に流す幅で、右が正 */

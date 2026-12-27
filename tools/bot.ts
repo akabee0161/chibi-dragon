@@ -27,19 +27,19 @@ const STARTS: Start[][] = [
     { name: '少なめ', fruits: 8, team: ['bird'] },
   ],
   [
-    { name: 'ふつう・ことりとひつじ', fruits: 28, team: ['bird', 'sheep'] },
-    { name: '少なめ・ことりとひつじ', fruits: 20, team: ['bird', 'sheep'] },
+    { name: 'ふつう・ことりとテントウムシ', fruits: 28, team: ['bird', 'ladybug'] },
+    { name: '少なめ・ことりとテントウムシ', fruits: 20, team: ['bird', 'ladybug'] },
     {
-      name: 'ふつう・ことりとリス',
+      name: 'ふつう・ことりとホタル',
       fruits: 28,
-      team: ['bird', 'squirrel'],
-      friends: ['bird', 'sheep', 'squirrel'],
+      team: ['bird', 'firefly'],
+      friends: ['bird', 'ladybug', 'firefly'],
     },
     {
-      name: 'ふつう・ひつじとリス',
+      name: 'ふつう・テントウムシとホタル',
       fruits: 28,
-      team: ['sheep', 'squirrel'],
-      friends: ['bird', 'sheep', 'squirrel'],
+      team: ['ladybug', 'firefly'],
+      friends: ['bird', 'ladybug', 'firefly'],
     },
   ],
 ];

@@ -1,4 +1,8 @@
+import { openStages } from './flow';
+import type { GameEvent } from './rules/types';
+import { createWorld, step } from './rules/world';
 import { EMPTY, loadSave, writeSave } from './save';
+import { STAGES } from './stages';
 
 const KEY = 'chibi-dragon:save:v1';
 
@@ -14,7 +18,7 @@ function having(text?: string): () => Storage {
 
 it('書いた物が、そのまま読める', () => {
   const storage = having();
-  const save = { cleared: 2, fruits: 31, friends: ['bird' as const, 'sheep' as const] };
+  const save = { cleared: 2, fruits: 31, friends: ['bird' as const, 'ladybug' as const] };
   writeSave(storage, save);
   expect(loadSave(storage)).toEqual(save);
 });
@@ -47,4 +51,23 @@ it('storage を取り出すだけで例外になるブラウザでも、読み�
   };
   expect(loadSave(denied)).toEqual(EMPTY);
   expect(() => writeSave(denied, EMPTY)).not.toThrow();
+});
+
+it('前の版の仲間は消えるが、クリアと木の実は残り、消えた仲間を助け直せる', () => {
+  const save = loadSave(having('{"cleared":3,"fruits":47,"friends":["bird","sheep","squirrel"]}'));
+  expect(save).toEqual({ cleared: 3, fruits: 47, friends: ['bird'] });
+  expect(openStages(save)).toBe(3);
+  for (const stage of STAGES.slice(1)) {
+    const world = createWorld(stage, save, save.friends);
+    let events: GameEvent[] = [];
+    while (!world.egg && world.phase === 'front') {
+      world.dragon.safe = 1;
+      events = step(world, { dx: 0, dy: 0 }, 1 / 60);
+    }
+    expect(events.map(({ type }) => type)).toContain('egg');
+    if (world.egg) Object.assign(world.egg, { y: 100, hp: 1 });
+    world.fires.push({ x: world.egg?.x ?? 0, y: 100, vx: 0, vy: 0, radius: 3, power: 1 });
+    step(world, { dx: 0, dy: 0 }, 1 / 60);
+    expect(world.carry.friends).toEqual(['bird', stage.friend]);
+  }
 });

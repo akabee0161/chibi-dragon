@@ -46,6 +46,8 @@ P = {
     "Z": "#8782a8",
     "a": "#e86a92",
     "A": "#a83c6c",
+    "i": "#d9f551",
+    "I": "#94c22c",
 }
 K = list(P)
 IDX = {c: i + 1 for i, c in enumerate(K)}

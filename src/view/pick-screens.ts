@@ -8,15 +8,15 @@ type ArtName = keyof typeof table;
 /** 下から上へのぼる順 */
 const PLACES: { name: string; scene: Stage['scene']; boss: ArtName }[] = [
   { name: 'もり', scene: 'forest', boss: 'beetle' },
-  { name: 'くも', scene: 'cloud', boss: 'whale' },
-  { name: 'あらし', scene: 'storm', boss: 'thunder-king' },
+  { name: 'くも', scene: 'cloud', boss: 'swan' },
+  { name: 'あらし', scene: 'storm', boss: 'eagle-owl' },
 ];
 
 /** 折り返してよい所で分けておく */
 const NAMES: Record<FriendId, string[]> = {
   bird: ['ことり'],
-  sheep: ['ひつじ'],
-  squirrel: ['かみなり', 'リス'],
+  ladybug: ['テントウ', 'ムシ'],
+  firefly: ['ホタル'],
 };
 
 /** 絵の 1 コマ目。大きさは CSS の --dot（1 点の大きさ）で決まる */

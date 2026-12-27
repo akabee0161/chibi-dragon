@@ -24,14 +24,14 @@ const boss = (hp: number, radius: number): FoeKind => ({ ...BEE, hp, radius });
 export const FOES: Record<FoeId, FoeKind> = {
   bee: BEE,
   'bee-shooter': BEE,
-  puff: { hp: 3, radius: 12, speed: 55, sway: { width: 40, seconds: 3 } },
+  butterfly: { hp: 3, radius: 12, speed: 55, sway: { width: 40, seconds: 3 } },
   bat: { ...BEE, hp: 3, speed: 90 },
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
-  'twin-puff': boss(60, 20),
-  whale: boss(650, 34),
+  'twin-butterfly': boss(60, 20),
+  swan: boss(650, 34),
   'big-bat': boss(150, 24),
-  'thunder-king': boss(840, 34),
+  'eagle-owl': boss(840, 34),
 };
 
 export const START_Y = -20;

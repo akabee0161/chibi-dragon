@@ -77,72 +77,80 @@ def big_bat():
     return frames
 
 
-def thunder_king():
-    """ボス。冠をかぶった、かみなり雲の王さま。0・1 はふつう、2・3 は落とす合図。88×80"""
+def eagle_owl():
+    """ボス。王冠をかぶったミミズク。0・1 は羽ばたき、2・3 は羽を広げて目を光らせる合図。88×80"""
+    up = [(54, 50), (62, 34), (72, 20), (82, 14), (85, 20), (84.6, 33), (82, 44), (75, 54), (64, 62)]
+    high = [(54, 50), (60, 30), (68, 11), (79, 3), (84.6, 8), (84.6, 24), (82, 39), (76, 52), (64, 62)]
+    down = [(56, 42), (68, 40), (80, 48), (86, 60), (82, 69), (76, 73), (68, 72), (60, 66)]
     frames = []
     for f in range(4):
         W, H = 88, 80
         warn = f >= 2
         d = f % 2
+        wing = high if warn else (down if d else up)
         out = blank(W, H)
-        # 下から出る稲光
         l = L(W, H)
-        for x in (28, 44, 60):
-            y = 60 + (2 if (x == 44) != bool(d) else 0)
-            l.poly(
-                [
-                    (x - 2, y),
-                    (x + 5, y),
-                    (x + 1.4, y + 6),
-                    (x + 5, y + 6),
-                    (x - 3, y + 17),
-                    (x - 0.6, y + 9),
-                    (x - 4.6, y + 9),
-                ],
-                "w" if warn and d else "y",
-            )
+        l.poly(wing, "Q", True)
+        l.poly([(56 + (x - 56) * 0.84, 48 + (y - 48) * 0.82) for x, y in wing], "q", True)
+        for x, y in wing[4:7]:
+            l.line((62 + (x - 62) * 0.45, 50 + (y - 50) * 0.45), (x, y), 1.8, "H", True)
         over(out, l.low())
-        # 雲の体
-        lobes = (
-            (44, 34, 20),
-            (22, 42 + d, 13.4),
-            (66, 42 + d, 13.4),
-            (12, 50 + d, 8),
-            (76, 50 + d, 8),
-            (31, 54, 12),
-            (57, 54, 12),
-            (44, 56, 12),
-        )
+        # 足
         l = L(W, H)
-        for x, y, r in lobes:
-            l.ell(x, y, r, r, "Z")
-        for x, y, r in lobes:
-            l.ell(x - 0.8, y - 2.4, r * 0.88, r * 0.84, "z")
-        for x, y, r in ((36, 22, 6), (18, 33 + d, 4.6), (61, 32 + d, 4)):
-            l.ell(x, y, r, r * 0.45, "c")
+        for x in (50, 53.4, 56.8):
+            l.line((53, 71), (x, 77), 2.2, "m", True)
         over(out, l.low())
-        # 冠
+        # 耳のような羽
         l = L(W, H)
-        l.poly([(29, 19), (26, 3), (36, 10.4), (44, 0.8), (52, 10.4), (62, 3), (59, 19)], "g")
-        l.line((30.4, 18), (57.6, 18), 2.4, "Y")
-        l.ell(44, 12.6, 2.8, 3.2, "r")
-        l.ell(53, 13.8, 1.7, 1.9, "s", True)
+        l.poly([(52, 24), (68, 7), (66.4, 30)], "Q", True)
+        l.poly([(57, 23), (66, 11.6), (64.4, 27)], "j", True)
         over(out, l.low())
-        # 目
+        # 体。胸に、うろこのような模様
         l = L(W, H)
-        l.ell(55, 36, 6.4, 6.8, "y" if warn else "w", True)
+        l.ell(44, 52, 19.4, 21.6, "Q")
+        l.ell(43.6, 50.6, 18, 20, "q")
+        l.ell(44, 57, 13, 15.4, "j")
+        for row, xs in ((56, (36, 44, 52)), (62, (40, 48)), (67.6, (44,))):
+            for x in xs:
+                l.poly([(x - 2.6, row - 1.6), (x + 2.6, row - 1.6), (x, row + 2.2)], "q")
+        over(out, l.low())
+        # 顔
+        l = L(W, H)
+        l.ell(44, 31, 22, 16.6, "Q")
+        l.ell(43.6, 30, 20.8, 15.2, "q")
+        l.ell(54, 32, 10.8, 11.4, "h", True)
         over(out, l.low())
         l = L(W, H)
-        l.ell(53.4, 37.4, 2 if warn else 3, 2 if warn else 3.8, "k", True)
-        l.poly([(46.6, 32), (61, 25.4), (61.8, 29), (47.4, 35)], "X", True)
-        # 口とひげ
-        if warn:
-            l.ell(44, 52, 8, 5.4, "k")
-            l.ell(44, 54.6, 5, 2.4, "r")
-        else:
-            l.line((37, 53), (44, 51), 1.6, "k", True)
-        l.poly([(44, 47), (54, 43.6), (62, 47.6), (54, 49)], "e", True)
+        l.ell(53.6, 32, 7.6, 7.8, "w" if warn and d else "y", True)
+        over(out, l.low())
+        l = L(W, H)
+        l.ell(53, 32.4, 2.4 if warn else 4, 2.4 if warn else 4.4, "k", True)
+        if not warn:
+            l.ell(54.4, 30.6, 1.2, 1.2, "w", True)
+        l.poly([(45, 27), (62, 18.6), (64, 22), (46, 30)], "Q", True)
         over(out, l.low(False))
+        l = L(W, H)
+        if warn:
+            l.poly([(39.6, 36), (48.4, 36), (46.8, 41), (41.2, 41)], "m")
+            l.poly([(41, 41.6), (47, 41.6), (44, 47.6)], "m")
+            l.poly([(41.6, 40), (46.4, 40), (45.6, 43), (42.4, 43)], "d")
+        else:
+            l.poly([(39.6, 36), (48.4, 36), (44, 46)], "m")
+            l.poly([(41, 36.6), (44.4, 36.6), (43.4, 42)], "g")
+        over(out, l.low())
+        # 王冠
+        l = L(W, H)
+        l.poly([(31, 17.6), (28, 3), (37, 9.6), (44, 0.8), (51, 9.6), (60, 3), (57, 17.6)], "g")
+        l.line((32.4, 16.8), (55.6, 16.8), 2.4, "Y")
+        l.ell(44, 11.6, 2.6, 3, "r")
+        l.ell(52.4, 12.6, 1.6, 1.8, "s", True)
+        over(out, l.low())
+        if warn:
+            # 羽の先の、ぱちぱちする電気
+            l = L(W, H)
+            for x, y in ((78, 60), (70, 68)) if d else ((82, 54), (74, 64)):
+                l.poly([(x - 2, y - 4), (x + 2, y - 1), (x, y), (x + 2.6, y + 4), (x - 2, y + 1), (x, y - 0.4)], "y", True)
+            over(out, l.low())
         frames.append(img(shift(out, d * 2 - 1, 0) if warn else out))
     return frames
 
@@ -215,7 +223,7 @@ def storm_near():
 STORM = {
     "bat": bat,
     "big-bat": big_bat,
-    "thunder-king": thunder_king,
+    "eagle-owl": eagle_owl,
     "bolt": bolt,
     "wind-arrow": wind_arrow,
     "storm-far": storm_far,

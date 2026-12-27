@@ -2,7 +2,7 @@ import { type Action, type Flow, type Screen, next, openStages, start } from './
 import type { FriendId } from './rules/types';
 import { EMPTY, type Save } from './save';
 
-const ALL: FriendId[] = ['bird', 'sheep', 'squirrel'];
+const ALL: FriendId[] = ['bird', 'ladybug', 'firefly'];
 const saveOf = (changes: Partial<Save> = {}): Save => ({ ...EMPTY, friends: [], ...changes });
 const go = (flow: Flow, ...actions: Action[]) =>
   actions.reduce<Flow>((now, action) => next(now, action), flow);
@@ -71,11 +71,11 @@ describe('ステージを選ぶ', () => {
   });
 
   it('仲間が 2 匹までなら、全員を連れてすぐ始まる', () => {
-    const flow = at('stages', { save: saveOf({ cleared: 2, friends: ['bird', 'sheep'] }) });
+    const flow = at('stages', { save: saveOf({ cleared: 2, friends: ['bird', 'ladybug'] }) });
     expect(next(flow, { stage: 2 })).toMatchObject({
       screen: 'play',
       stage: 2,
-      team: ['bird', 'sheep'],
+      team: ['bird', 'ladybug'],
     });
   });
 
@@ -90,27 +90,27 @@ describe('仲間を選ぶ', () => {
   const choosing = next({ ...start(save), screen: 'stages' }, { stage: 1 });
 
   it('始めは、先に助けた 2 匹が選ばれている', () => {
-    expect(choosing.team).toEqual(['bird', 'sheep']);
+    expect(choosing.team).toEqual(['bird', 'ladybug']);
   });
 
   it('もう一度押すと外れ、0 匹でも出発できる', () => {
-    const alone = go(choosing, { friend: 'bird' }, { friend: 'sheep' });
+    const alone = go(choosing, { friend: 'bird' }, { friend: 'ladybug' });
     expect(alone.team).toEqual([]);
     expect(next(alone, 'go')).toMatchObject({ screen: 'play', team: [] });
   });
 
   it('2 匹いる所で 3 匹目を選ぶと、先に選んだ方が外れる', () => {
-    expect(next(choosing, { friend: 'squirrel' }).team).toEqual(['sheep', 'squirrel']);
+    expect(next(choosing, { friend: 'firefly' }).team).toEqual(['ladybug', 'firefly']);
   });
 
   it('助けていない仲間は選べない', () => {
-    const flow = { ...choosing, save: saveOf({ friends: ['bird', 'sheep'] }) };
-    expect(next(flow, { friend: 'squirrel' })).toBe(flow);
+    const flow = { ...choosing, save: saveOf({ friends: ['bird', 'ladybug'] }) };
+    expect(next(flow, { friend: 'firefly' })).toBe(flow);
   });
 
   it('前に選んだ組は、次に開いたときも選ばれている', () => {
-    const again = go(choosing, { friend: 'squirrel' }, 'go', 'pause', 'home', { stage: 2 });
-    expect(again).toMatchObject({ screen: 'friends', team: ['sheep', 'squirrel'] });
+    const again = go(choosing, { friend: 'firefly' }, 'go', 'pause', 'home', { stage: 2 });
+    expect(again).toMatchObject({ screen: 'friends', team: ['ladybug', 'firefly'] });
   });
 });
 
@@ -138,9 +138,9 @@ describe('進み具合', () => {
   });
 
   it('やられたら、入れ替わった組のままやり直す', () => {
-    const team: FriendId[] = ['squirrel', 'sheep'];
+    const team: FriendId[] = ['firefly', 'ladybug'];
     const result = { carry: { fruits: 25, friends: ALL }, team, beaten: null };
-    const over = next(at('play', { stage: 3, team: ['bird', 'sheep'] }), 'lost', result);
+    const over = next(at('play', { stage: 3, team: ['bird', 'ladybug'] }), 'lost', result);
     expect(next(over, 'again')).toMatchObject({
       screen: 'play',
       stage: 3,

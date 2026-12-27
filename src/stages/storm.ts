@@ -24,7 +24,7 @@ const front = inOrder<Spawn>(
   // 撃つはち
   wave(20.5, 0, [60, 120, 180], { shooter: [0, 1, 2], fruit: [1] }),
   // この間に、たまごが来る
-  wave(23, 1, [60, 60, 60], { foes: ['puff'], path: 'sway', fruit: [1] }),
+  wave(23, 1, [60, 60, 60], { foes: ['butterfly'], path: 'sway', fruit: [1] }),
   bats(27, 160, 3),
   wave(28.5, 0.4, [60, 180], { shooter: [0, 1] }),
   // 左右 2 本の列
@@ -42,7 +42,7 @@ const back = inOrder<Spawn>(
   wave(8, 0.8, [60, 120, 180], { shooter: [0, 2], fruit: [1] }),
   bats(11.5, 90, 3),
   // この間に、たまごの 2 回目が来る
-  wave(15, 1, [170, 170, 170], { foes: ['puff'], path: 'sway', fruit: [1] }),
+  wave(15, 1, [170, 170, 170], { foes: ['butterfly'], path: 'sway', fruit: [1] }),
   // 雲 2 つとこうもり
   bats(20, 120, 4, [2]),
   wave(24, 0.7, [190, 190, 190], { path: 'swoop-left', fruit: [1] }),
@@ -66,7 +66,7 @@ export const STORM: Stage = {
     front: [],
     back: clouds(19, [
       [60, 'fruit'],
-      [180, 'puff'],
+      [180, 'butterfly'],
     ]),
   },
   winds: {
@@ -81,9 +81,9 @@ export const STORM: Stage = {
       { at: 31, seconds: 6, push: 45 },
     ],
   },
-  friend: 'squirrel',
+  friend: 'firefly',
   mid: 'big-bat',
-  boss: 'thunder-king',
+  boss: 'eagle-owl',
   frontSeconds: 45,
   backSeconds: 40,
 };

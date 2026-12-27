@@ -25,31 +25,31 @@ function meet(kind: BossId, phase: 'mid' | 'boss'): World {
   return world;
 }
 
-const alive = (world: World) => world.foes.filter((foe) => foe.kind === 'twin-puff');
+const alive = (world: World) => world.foes.filter((foe) => foe.kind === 'twin-butterfly');
 
 function kill(world: World, foe: Foe): void {
   hit(world, foe.x, foe.y, 9999);
   run(world, FRAME);
 }
 
-it('わたぐもは、はちより遅く、大きくゆれて下りる', () => {
+it('チョウは、はちより遅く、大きくゆれて下りる', () => {
   const world = worldOf();
   world.dragon.x = 12;
   world.fireWait = 9999;
-  const puff = addFoe(world, 'puff', 120, 'sway');
+  const butterfly = addFoe(world, 'butterfly', 120, 'sway');
   const bee = addFoe(world, 'bee', 120, 'sway');
-  expect(puff).toMatchObject({ hp: 3, radius: 12 });
+  expect(butterfly).toMatchObject({ hp: 3, radius: 12 });
   const xs: number[] = [];
-  run(world, 3, () => xs.push(puff.x));
+  run(world, 3, () => xs.push(butterfly.x));
   expect(Math.max(...xs)).toBeCloseTo(160, 0);
   expect(Math.min(...xs)).toBeCloseTo(80, 0);
-  expect(puff.y).toBeCloseTo(-20 + 55 * 3, 0);
+  expect(butterfly.y).toBeCloseTo(-20 + 55 * 3, 0);
   expect(bee.y).toBeCloseTo(-20 + 70 * 3, 0);
 });
 
 describe('雲', () => {
   it('3 発で消え、中の敵がその場から動き出す', () => {
-    const world = cloudOf('puff');
+    const world = cloudOf('butterfly');
     run(world, 2);
     const y = world.covers[0]?.y ?? 0;
     expect(world.foes).toHaveLength(0);
@@ -59,7 +59,7 @@ describe('雲', () => {
     hit(world, 60, y);
     expect(count(run(world, FRAME), 'poof')).toBe(1);
     expect(world.covers).toHaveLength(0);
-    expect(world.foes[0]).toMatchObject({ kind: 'puff', x: 60 });
+    expect(world.foes[0]).toMatchObject({ kind: 'butterfly', x: 60 });
     expect(Math.abs((world.foes[0]?.y ?? 0) - y)).toBeLessThan(3);
     run(world, 1);
     expect(world.foes[0]?.y).toBeGreaterThan(y + 40);
@@ -109,7 +109,7 @@ describe('雲', () => {
   });
 
   it('主人公が重なっても、ハートは減らない', () => {
-    const world = cloudOf('puff');
+    const world = cloudOf('butterfly');
     world.dragon.x = 60;
     world.dragon.y = 120;
     run(world, 5);
@@ -161,9 +161,9 @@ describe('雲', () => {
   });
 });
 
-describe('双子のわたぐも', () => {
+describe('双子の大きなチョウ', () => {
   it('2 匹が左右に出て、交代で合図を出してから、主人公へ 2 発撃つ', () => {
-    const world = meet('twin-puff', 'mid');
+    const world = meet('twin-butterfly', 'mid');
     const [left, right] = alive(world);
     expect(alive(world)).toHaveLength(2);
     expect(left?.x).toBeLessThan(100);
@@ -193,7 +193,7 @@ describe('双子のわたぐも', () => {
   });
 
   it('1 匹倒しても中ボスのまま。残りは速く撃ち、2 匹倒すと後半へ進む', () => {
-    const world = meet('twin-puff', 'mid');
+    const world = meet('twin-butterfly', 'mid');
     kill(world, alive(world)[0] as Foe);
     expect(alive(world)).toHaveLength(1);
     expect(world.phase).toBe('mid');
@@ -208,14 +208,14 @@ describe('双子のわたぐも', () => {
   });
 });
 
-describe('雲のクジラ', () => {
+describe('大きなハクチョウ', () => {
   /** ふくらみ終わって潮を吹いた所まで進める */
   function spout(world: World): { shots: Shot[]; warned: number } {
-    const [whale] = world.foes as [Foe];
-    while (whale.pose !== 'warn') run(world, FRAME);
+    const [swan] = world.foes as [Foe];
+    while (swan.pose !== 'warn') run(world, FRAME);
     world.foeShots = [];
     let warned = 0;
-    while (whale.pose === 'warn') {
+    while (swan.pose === 'warn') {
       run(world, FRAME);
       warned += FRAME;
     }
@@ -223,7 +223,7 @@ describe('雲のクジラ', () => {
   }
 
   it('ふくらんでから 0.8 秒以上後に、下へ扇の 8 発を吹く', () => {
-    const { shots, warned } = spout(meet('whale', 'boss'));
+    const { shots, warned } = spout(meet('swan', 'boss'));
     expect(warned).toBeGreaterThanOrEqual(0.8);
     const leans = shots.map(({ vx, vy }) => Math.round((Math.atan2(vx, vy) * 180) / Math.PI));
     expect(leans).toEqual([-63, -45, -27, -9, 9, 27, 45, 63]);
@@ -231,7 +231,7 @@ describe('雲のクジラ', () => {
   });
 
   it('扇のどこにも、じっとしていて当たらない幅 20 以上のすき間が 3 か所以上ある', () => {
-    const world = meet('whale', 'boss');
+    const world = meet('swan', 'boss');
     for (let time = 0; time < 8; time++) {
       const { shots } = spout(world);
       const safe = (x: number) =>
@@ -247,30 +247,30 @@ describe('雲のクジラ', () => {
           width = 0;
         }
       }
-      expect(gaps, `クジラの x ${world.foes[0]?.x}`).toBeGreaterThanOrEqual(3);
+      expect(gaps, `ハクチョウの x ${world.foes[0]?.x}`).toBeGreaterThanOrEqual(3);
     }
   });
 
   it('弾は 12 発まで、速さは 106.5 以下。潮の 8 発は欠けない', () => {
-    const world = meet('whale', 'boss');
-    const [whale] = world.foes as [Foe];
-    let was = whale.pose;
+    const world = meet('swan', 'boss');
+    const [swan] = world.foes as [Foe];
+    let was = swan.pose;
     let before = 0;
     run(world, 40, () => {
       expect(world.foeShots.length).toBeLessThanOrEqual(12);
       for (const { vx, vy } of world.foeShots) {
         expect(Math.hypot(vx, vy)).toBeLessThanOrEqual(106.5);
       }
-      if (was === 'warn' && whale.pose !== 'warn') {
+      if (was === 'warn' && swan.pose !== 'warn') {
         expect(world.foeShots.length - before).toBe(8);
       }
       before = world.foeShots.length;
-      was = whale.pose;
+      was = swan.pose;
     });
   });
 
   it('倒すと、残った弾が消えて当たらない', () => {
-    const world = meet('whale', 'boss');
+    const world = meet('swan', 'boss');
     world.dragon.safe = 0;
     world.foeShots.push(shotAt(200, 100));
     kill(world, world.foes[0] as Foe);

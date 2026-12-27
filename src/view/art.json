@@ -161,50 +161,56 @@
     "h": 10,
     "frames": 1
   },
-  "sheep-back": {
-    "file": "sheep-back.png",
+  "ladybug-back": {
+    "file": "ladybug-back.png",
     "w": 24,
     "h": 24,
     "frames": 2
   },
-  "sheep-front": {
-    "file": "sheep-front.png",
+  "ladybug-front": {
+    "file": "ladybug-front.png",
     "w": 24,
     "h": 24,
     "frames": 2
   },
-  "squirrel-back": {
-    "file": "squirrel-back.png",
+  "firefly-back": {
+    "file": "firefly-back.png",
     "w": 24,
     "h": 28,
     "frames": 2
   },
-  "squirrel-front": {
-    "file": "squirrel-front.png",
+  "firefly-front": {
+    "file": "firefly-front.png",
     "w": 24,
     "h": 28,
     "frames": 2
   },
-  "wool": {
-    "file": "wool.png",
+  "petal": {
+    "file": "petal.png",
     "w": 10,
     "h": 10,
     "frames": 1
   },
-  "spark": {
-    "file": "spark.png",
+  "glow": {
+    "file": "glow.png",
     "w": 10,
     "h": 10,
     "frames": 2
   },
-  "puff": {
-    "file": "puff.png",
+  "cloud-bit": {
+    "file": "cloud-bit.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "butterfly": {
+    "file": "butterfly.png",
     "w": 28,
     "h": 24,
     "frames": 2
   },
-  "twin-puff": {
-    "file": "twin-puff.png",
+  "twin-butterfly": {
+    "file": "twin-butterfly.png",
     "w": 48,
     "h": 40,
     "frames": 4
@@ -215,11 +221,17 @@
     "h": 36,
     "frames": 2
   },
-  "whale": {
-    "file": "whale.png",
+  "swan": {
+    "file": "swan.png",
     "w": 96,
     "h": 72,
     "frames": 4
+  },
+  "swan-fly": {
+    "file": "swan-fly.png",
+    "w": 96,
+    "h": 72,
+    "frames": 2
   },
   "cloud-far": {
     "file": "cloud-far.png",
@@ -245,8 +257,8 @@
     "h": 48,
     "frames": 4
   },
-  "thunder-king": {
-    "file": "thunder-king.png",
+  "eagle-owl": {
+    "file": "eagle-owl.png",
     "w": 88,
     "h": 80,
     "frames": 4

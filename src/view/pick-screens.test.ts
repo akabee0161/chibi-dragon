@@ -47,24 +47,24 @@ describe('ステージを選ぶ画面', () => {
 });
 
 describe('仲間を選ぶ画面', () => {
-  const save: Partial<Save> = { cleared: 3, friends: ['bird', 'sheep', 'squirrel'] };
+  const save: Partial<Save> = { cleared: 3, friends: ['bird', 'ladybug', 'firefly'] };
 
   it('3 匹と、しゅっぱつ・もどるがある', () => {
     const { labels, root } = setUp(save, { screen: 'friends' });
-    expect(labels()).toEqual(['ことり', 'ひつじ', 'かみなりリス', 'しゅっぱつ', 'もどる']);
-    for (const name of ['ことり', 'ひつじ', 'かみなりリス']) {
+    expect(labels()).toEqual(['ことり', 'テントウムシ', 'ホタル', 'しゅっぱつ', 'もどる']);
+    for (const name of ['ことり', 'テントウムシ', 'ホタル']) {
       expect(root.textContent).toContain(name);
     }
   });
 
   it('長い名前は、ことばの切れ目で折り返す', () => {
     const { find } = setUp(save, { screen: 'friends' });
-    expect(find('かみなりリス')?.querySelector('span')?.innerHTML).toBe('かみなり<wbr>リス');
+    expect(find('テントウムシ')?.querySelector('span')?.innerHTML).toBe('テントウ<wbr>ムシ');
   });
 
   it('選んだ仲間が分かる', () => {
-    const { find } = setUp(save, { screen: 'friends', team: ['sheep', 'squirrel'] });
-    const pressed = ['ことり', 'ひつじ', 'かみなりリス'].map((label) =>
+    const { find } = setUp(save, { screen: 'friends', team: ['ladybug', 'firefly'] });
+    const pressed = ['ことり', 'テントウムシ', 'ホタル'].map((label) =>
       find(label)?.getAttribute('aria-pressed'),
     );
     expect(pressed).toEqual(['false', 'true', 'true']);
@@ -72,23 +72,23 @@ describe('仲間を選ぶ画面', () => {
 
   it('押すと、選ぶ・出発する・戻る', () => {
     const { press, actions } = setUp(save, { screen: 'friends' });
-    press('かみなりリス');
+    press('ホタル');
     press('しゅっぱつ');
     press('もどる');
-    expect(actions).toEqual([{ friend: 'squirrel' }, 'go', 'back']);
+    expect(actions).toEqual([{ friend: 'firefly' }, 'go', 'back']);
   });
 
   it('選び直して画面を作り直しても、押したボタンから外れない', () => {
     const { find, screens, flow } = setUp(save, { screen: 'friends' });
-    find('ひつじ')?.focus();
+    find('テントウムシ')?.focus();
     screens.show({ ...flow, team: ['bird'] });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('ひつじ');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('テントウムシ');
   });
 });
 
 it('選ぶ画面の文字に漢字がない', () => {
   for (const screen of ['stages', 'friends', 'erase'] as const) {
-    const { root, labels } = setUp({ friends: ['bird', 'sheep', 'squirrel'] }, { screen });
+    const { root, labels } = setUp({ friends: ['bird', 'ladybug', 'firefly'] }, { screen });
     expect(`${root.textContent}${labels().join('')}`).not.toMatch(/\p{Script=Han}/u);
   }
 });

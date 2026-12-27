@@ -14,7 +14,7 @@ export const EMPTY: Save = { cleared: 0, fruits: 0, friends: [] };
 const KEY = 'chibi-dragon:save:v1';
 const MOST = 9999;
 /** 仲間を増やしてここに足し忘れると、型の検査で分かる */
-const KNOWN: Record<FriendId, true> = { bird: true, sheep: true, squirrel: true };
+const KNOWN: Record<FriendId, true> = { bird: true, ladybug: true, firefly: true };
 const FRIENDS: readonly unknown[] = Object.keys(KNOWN);
 
 /** 0 以上の整数だけを使う。大きすぎる数は、上限にそろえる */
