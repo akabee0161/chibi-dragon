@@ -9,8 +9,8 @@ export interface BossActs {
   spray(angle: number, speed: number): void;
   /** 体のまん中から side だけ横の所から、真下へ撃つ */
   drop(side: number, speed: number): void;
-  /** 道中の敵を呼ぶ */
-  call(kind: RoadFoe, x: number, path: Path): void;
+  /** 道中の敵を呼び、その敵を返す */
+  call(kind: RoadFoe, x: number, path: Path): Foe;
   /** x の列に、かみなりを落とす */
   bolt(x: number): void;
   /** x の列に、炎を吹く */

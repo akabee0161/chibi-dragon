@@ -4,8 +4,8 @@ import { WARN_SECONDS, change, degrees } from './moves';
 import type { Boss } from './types';
 
 const SPEED = 90;
-/** 真下へ 2 発ずつ撃つ時刻。始めの間は、前の扇が画面から減るのを待つ */
-const SHOOT_AT = [2.4, 4, 5.6];
+/** 真下へ 2 発ずつ撃つ時刻。1 回目は、前の扇が画面から減るのを待つ。早いと、道中の弾の上限で欠ける */
+const SHOOT_AT = [3, 4.5, 6];
 const PAIR = { side: 8, speed: 100 };
 /** 最後に撃ってから、合図までの間 */
 const MOVE_SECONDS = 7.6;

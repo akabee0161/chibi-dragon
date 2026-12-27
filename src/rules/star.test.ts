@@ -88,6 +88,20 @@ describe('黒いちびドラゴン', () => {
     expect(warned).toBeGreaterThanOrEqual(0.8);
   });
 
+  it.each([12, 60, 120, 180, 228])('主人公が x %i にいても、2 周目の弾が欠けない', (x) => {
+    const { world } = meet('dark-dragon', 'mid');
+    world.dragon.x = x;
+    const born: number[] = [];
+    let had = new Set(world.foeShots);
+    until(world, () => {
+      const fresh = world.foeShots.filter((shot) => !had.has(shot)).length;
+      had = new Set(world.foeShots);
+      if (fresh > 0) born.push(fresh);
+      return born.length === 8;
+    });
+    expect(born).toEqual([2, 2, 2, 5, 2, 2, 2, 5]);
+  });
+
   it('まん中にいても、真下への 2 発が見えてから動けばよけられる', () => {
     const { world, foe } = meet('dark-dragon', 'mid');
     until(world, () => world.foeShots.length === 2);
@@ -223,6 +237,67 @@ describe('夜の大ドラゴン', () => {
     until(world, () => flames(world).length === 0);
     until(world, () => flames(world).length > 0);
     expect(flames(world)[0]?.x).toBe(190);
+  });
+
+  /** 画面の上の方と四隅も含めた、主人公のいる所 */
+  const spots = [12, 48, 84, 120, 156, 192, 228].flatMap((x) =>
+    [40, 65, 95, 125, 155, 250, 340].map((y) => ({ x, y })),
+  );
+  const REACT = 0.5;
+  const PACE = 200 / 60;
+
+  it.each([1400, 699])('体力 %i で、どこにいても、炎も寄ってくる体もよけられる', (hp) => {
+    const { world: ready, foe } = meet('night-dragon', 'boss');
+    foe.hp = hp;
+    until(ready, () => foe.mode === 'call');
+    for (const spot of spots) {
+      const world = structuredClone(ready);
+      const boss = world.foes[0] as Foe;
+      Object.assign(world.dragon, spot);
+      until(world, () => boss.mode === 'aside');
+      world.dragon.safe = 0;
+      let seen = 0;
+      let column = 0;
+      // 合図に 0.5 秒で気づいて、広い方へ列を出る。炎が終わったら、体から上下へ離れる
+      for (let i = 0; i < 600 && boss.mode !== 'move'; i++) {
+        const flame = flames(world)[0];
+        if (flame && flame.x !== column) [column, seen] = [flame.x, 0];
+        else if (!flame && column > 0) [column, seen] = [0, 0];
+        seen += FRAME;
+        const inColumn = flame && Math.abs(world.dragon.x - flame.x) < FLAME_HALF + 8;
+        const dx = seen > REACT && inColumn ? (flame.x < 120 ? PACE : -PACE) : 0;
+        const dy = seen > REACT && !flame ? (spot.y < boss.y ? -PACE : PACE) : 0;
+        step(world, { dx, dy }, FRAME);
+        // ツバメは、次のテストで確かめる
+        world.foes = [boss];
+      }
+      expect(boss.mode).toBe('move');
+      expect(world.dragon.hearts, JSON.stringify(spot)).toBe(3);
+    }
+  });
+
+  it('どこにいても、呼ばれたツバメが見えてから動けばよけられる', () => {
+    const { world: ready, foe } = meet('night-dragon', 'boss');
+    foe.hp = 699;
+    until(ready, () => ready.foes.length === 3);
+    const ways = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4);
+    for (const spot of spots) {
+      const safe = ways.some((way) => {
+        const world = structuredClone(ready);
+        Object.assign(world.dragon, spot, { safe: 0 });
+        const shown = () =>
+          world.foes.some((f) => f.kind === 'swallow' && f.x > 0 && f.x < 240 && f.y > 0);
+        let seen = 0;
+        run(world, 2.5, () => {
+          if (shown()) seen += FRAME;
+          if (seen < REACT || seen > REACT + 0.4) return;
+          world.dragon.x = Math.min(228, Math.max(12, world.dragon.x + Math.cos(way) * PACE));
+          world.dragon.y = Math.min(414, Math.max(40, world.dragon.y + Math.sin(way) * PACE));
+        });
+        return world.dragon.hearts === 3;
+      });
+      expect(safe, JSON.stringify(spot)).toBe(true);
+    }
   });
 
   it('倒した瞬間に、炎も弾もツバメも消えて、その後は当たらない', () => {

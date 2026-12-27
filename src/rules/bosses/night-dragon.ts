@@ -19,6 +19,10 @@ const SIDE_SECONDS = 0.7;
 const BACK_SECONDS = 0.6;
 /** 炎が消えたのを見せてから、次へ移る */
 const AFTER_SECONDS = 0.1;
+/** 体が寄る間と戻る間は、触れても当たらない。終わった後も、離れる間だけ続ける */
+const GENTLE_SECONDS = 0.5;
+/** 呼んだツバメは、横の端から急に入る。見えてから離れる間は、触れても当たらない */
+const CALLED_GENTLE_SECONDS = 1;
 /** 呼ぶツバメが、主人公の高さで通る所 */
 const SWALLOWS = [
   { x: 60, path: 'slant-left' },
@@ -47,6 +51,7 @@ export const nightDragon: Boss = {
     if (foe.mode === 'aside') {
       const part = Math.min(1, foe.beat / SIDE_SECONDS);
       foe.x = foe.homeX + (foe.aimX - foe.homeX) * part;
+      if (part < 1) foe.gentle = GENTLE_SECONDS;
       if (foe.beat >= FLAME_WARN) change(foe, 'charge', 'charge');
     } else if (foe.mode === 'charge') {
       if (foe.beat < FLAME_SECONDS + AFTER_SECONDS) return;
@@ -58,8 +63,13 @@ export const nightDragon: Boss = {
       foe.crossed = 0;
       foe.homeX = foe.x;
       change(foe, 'back');
-      if (weak(foe)) for (const { x, path } of SWALLOWS) acts.call('swallow', x, path);
+      foe.gentle = GENTLE_SECONDS;
+      if (!weak(foe)) return;
+      for (const { x, path } of SWALLOWS) {
+        acts.call('swallow', x, path).gentle = CALLED_GENTLE_SECONDS;
+      }
     } else if (foe.mode === 'back') {
+      foe.gentle = GENTLE_SECONDS;
       const part = Math.min(1, foe.beat / BACK_SECONDS);
       foe.x = foe.homeX + (WIDTH / 2 - foe.homeX) * part;
       if (part >= 1) change(foe, 'move');
