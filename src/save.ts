@@ -1,0 +1,47 @@
+/** 進み具合を、ブラウザに残す。使えないブラウザでは、残さずに遊べる */
+import type { FriendId } from './rules/types';
+
+export interface Save {
+  /** クリアした一番先のステージ。0 から */
+  cleared: number;
+  /** 木の実の合計 */
+  fruits: number;
+  friends: FriendId[];
+}
+
+export const EMPTY: Save = { cleared: 0, fruits: 0, friends: [] };
+
+const KEY = 'chibi-dragon:save:v1';
+const MOST = 9999;
+const FRIENDS: readonly unknown[] = ['bird', 'sheep', 'squirrel'] satisfies FriendId[];
+
+/** 0 以上の整数だけを使う。大きすぎる数は、上限にそろえる */
+const countOf = (value: unknown): number =>
+  Number.isInteger(value) && (value as number) >= 0 ? Math.min(MOST, value as number) : 0;
+
+const friendsOf = (value: unknown): FriendId[] =>
+  Array.isArray(value)
+    ? [...new Set(value.filter((id): id is FriendId => FRIENDS.includes(id)))]
+    : [];
+
+/** storage は、取り出すだけで例外になるブラウザがあるので、関数で受け取る */
+export function loadSave(storage: () => Storage): Save {
+  try {
+    const found: Partial<Record<keyof Save, unknown>> = JSON.parse(storage().getItem(KEY) ?? '{}');
+    return {
+      cleared: countOf(found.cleared),
+      fruits: countOf(found.fruits),
+      friends: friendsOf(found.friends),
+    };
+  } catch {
+    return { ...EMPTY, friends: [] };
+  }
+}
+
+export function writeSave(storage: () => Storage, save: Save): void {
+  try {
+    storage().setItem(KEY, JSON.stringify(save));
+  } catch {
+    // 保存を禁止したブラウザや、いっぱいのとき。閉じると消えるだけで、遊びは続けられる
+  }
+}

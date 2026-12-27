@@ -1,6 +1,6 @@
 export type FoeId = 'bee' | 'bee-shooter' | 'big-bee' | 'beetle';
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right';
-export type FriendId = 'bird';
+export type FriendId = 'bird' | 'sheep' | 'squirrel';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
 export interface Spawn {
