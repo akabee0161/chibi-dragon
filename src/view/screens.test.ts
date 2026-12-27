@@ -17,10 +17,11 @@ function setUp() {
 
 it.each<[Screen, string[]]>([
   ['title', ['はじめる']],
+  ['erase', ['けす', 'やめる']],
   ['play', ['とめる']],
   ['pause', ['つづける', 'おうちへ']],
   ['over', ['もういちど', 'おうちへ']],
-  ['clear', ['もういちど', 'おうちへ']],
+  ['clear', ['つぎへ', 'もういちど', 'おうちへ']],
 ])('%s のボタン', (screen, wanted) => {
   const { show, labels } = setUp();
   show(screen);
@@ -33,6 +34,9 @@ it.each<[Screen, string, Action]>([
   ['pause', 'つづける', 'resume'],
   ['pause', 'おうちへ', 'home'],
   ['over', 'もういちど', 'again'],
+  ['clear', 'つぎへ', 'next'],
+  ['erase', 'けす', 'eraseYes'],
+  ['erase', 'やめる', 'back'],
 ])('%s で「%s」を押すと %s', (screen, label, action) => {
   const { show, press, actions } = setUp();
   show(screen);
@@ -90,4 +94,20 @@ it('画面の文字に漢字がない', () => {
   read();
   expect(texts.join('')).toContain('ちびドラゴン');
   expect(texts.join('')).not.toMatch(/\p{Script=Han}/u);
+});
+
+it('「はじめから」は、記録があるときだけ出る', () => {
+  const { root, screens, labels, press, actions } = setUp();
+  screens.show(start({ cleared: 0, fruits: 1, friends: [] }));
+  expect(labels()).toEqual(['はじめる', 'はじめから']);
+  press('はじめから');
+  expect(actions).toEqual(['erase']);
+  screens.show({ ...start(EMPTY), screen: 'erase' });
+  expect(root.textContent).toContain('ぜんぶ けして いい？');
+});
+
+it('最後のステージのクリアでは、「つぎへ」を出さない', () => {
+  const { screens, labels } = setUp();
+  screens.show({ ...start(EMPTY), screen: 'clear', stage: 3 });
+  expect(labels()).toEqual(['もういちど', 'おうちへ']);
 });

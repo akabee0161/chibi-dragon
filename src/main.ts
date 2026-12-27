@@ -3,13 +3,13 @@ import { Application } from 'pixi.js';
 import { EFFECTS, type EffectId } from './audio/songs';
 import { createSound } from './audio/sound';
 import { stepSeconds } from './clock';
-import { type Action, type Flow, next, start } from './flow';
+import { type Action, type Flow, type Screen, next, start } from './flow';
 import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
 import type { GameEvent, World } from './rules/types';
 import { createWorld, step } from './rules/world';
-import { EMPTY } from './save';
-import { FOREST } from './stages/forest';
+import { loadSave, writeSave } from './save';
+import { STAGES } from './stages';
 import './style.css';
 import { loadArt } from './view/assets';
 import { createScreens } from './view/screens';
@@ -19,6 +19,8 @@ import { createStageView } from './view/stage-view';
 const GUIDE_MOVE = 20;
 /** 読み込みを待つ長さ */
 const LOADING_LIMIT_MS = 20_000;
+/** 遊んでいない画面 */
+const MENUS: ReadonlySet<Screen> = new Set(['title', 'erase', 'stages', 'friends']);
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('#app がありません');
@@ -35,7 +37,8 @@ const screens = createScreens(overlay, (action) => {
   void sound.unlock();
   act(action);
 });
-let flow: Flow = start(EMPTY);
+const storage = () => localStorage;
+let flow: Flow = start(loadSave(storage));
 let world: World | null = null;
 /** 押すと動くことが分かるまでの残り。0 になったら案内を出さない */
 let guideLeft = GUIDE_MOVE;
@@ -63,24 +66,31 @@ async function boot(home: HTMLElement): Promise<void> {
   act = (action) => {
     const before = flow;
     flow = next(flow, action, world ?? undefined);
-    // 選ぶ画面ができるまでは、題とステージ 1 の間を直に行き来する
-    if (flow.screen === 'stages') flow = next(flow, action === 'start' ? { stage: 1 } : 'back');
     if (flow === before) return;
+    if (flow.save !== before.save) writeSave(storage, flow.save);
     input.reset();
-    if (flow.screen === 'title') world = null;
-    if (action === 'start' || action === 'again') {
-      world = createWorld(FOREST, flow.save, flow.team);
+    if (MENUS.has(flow.screen)) world = null;
+    // 再開のときだけは、前の世界の続きから
+    if (flow.screen === 'play' && before.screen !== 'pause') {
+      world = createWorld(STAGES[flow.stage - 1] ?? STAGES[0], flow.save, flow.team);
       view.clear();
     }
+    showScreen();
+    playMusic();
+  };
+
+  const showScreen = () => {
     screens.show(flow);
     if (flow.screen === 'play') screens.guide(guideLeft > 0);
-    playMusic();
+    // 画面の外の余った所を、背景の色にそろえる
+    document.documentElement.dataset.scene =
+      world?.stage.scene ?? (flow.screen === 'friends' ? STAGES[flow.stage - 1]?.scene : 'forest');
   };
 
   /** 今の画面に合う曲を流す。止めている間は、曲もそのまま止める */
   const playMusic = () => {
     if (flow.screen === 'pause') return sound.pause();
-    if (flow.screen === 'title') sound.bgm('title');
+    if (MENUS.has(flow.screen)) sound.bgm('title');
     else if (flow.screen === 'clear') sound.bgm('clear');
     else if (flow.screen === 'over' || !world || world.beaten !== null) sound.bgm(null);
     else sound.bgm(world.phase === 'boss' ? 'boss' : 'forest');
@@ -108,7 +118,7 @@ async function boot(home: HTMLElement): Promise<void> {
 
   const draw = (seconds: number) => {
     if (world) view.draw(world, flow.screen === 'pause' ? 0 : seconds);
-    else view.drawTitle(flow.save, seconds);
+    else view.drawMenu(flow, seconds);
   };
 
   let held = false;
@@ -152,7 +162,7 @@ async function boot(home: HTMLElement): Promise<void> {
     });
   }
 
-  screens.show(flow);
+  showScreen();
   requestAnimationFrame(loop);
 }
 

@@ -5,6 +5,20 @@ const SIZES = { phone: [390, 844], small: [360, 640], wide: [1280, 800] };
 /** ボタンを押す */
 const press = (page, label) => page.click(`button[aria-label="${label}"]`);
 
+/** 題から、ステージを選んで始める */
+const begin = async (page, place = 'もり') => {
+  await press(page, 'はじめる');
+  await press(page, place);
+};
+
+/** 進み具合を入れてから開く */
+const withSave = (save) => (page) =>
+  page.addInitScript((text) => {
+    localStorage.setItem('chibi-dragon:save:v1', text);
+  }, JSON.stringify(save));
+const TWO = { cleared: 2, fruits: 28, friends: ['bird', 'sheep'] };
+const THREE = { cleared: 3, fruits: 47, friends: ['bird', 'sheep', 'squirrel'] };
+
 /** 当たらずに、phase まで進める */
 const skipTo = (page, phase) =>
   page.evaluate((goal) => {
@@ -33,7 +47,7 @@ const advance = (page, seconds, safe = true) =>
 async function tour(page, shoot) {
   await advance(page, 0.5);
   await shoot('title');
-  await press(page, 'はじめる');
+  await begin(page);
   await advance(page, 1.5);
   await shoot('guide');
   await advance(page, 14.5);
@@ -107,17 +121,228 @@ const setHidden = (page, hidden) =>
     document.dispatchEvent(new Event('visibilitychange'));
   }, hidden);
 
+/** when が本当になるまで、当たらずに進める。30 秒待ってもならなければ知らせる */
+async function until(page, complain, name, when) {
+  const reached = await page.evaluate((text) => {
+    const test = new Function('world', `return ${text}`);
+    let found = false;
+    window.game.advance(30, (world) => {
+      if (test(world)) {
+        found = true;
+        return false;
+      }
+      world.dragon.safe = 1;
+    });
+    return found;
+  }, when);
+  if (!reached) complain(`${name}: 「${when}」になりません`);
+}
+
+/** 最後のボスを倒して、クリアの画面まで進める */
+async function finish(page) {
+  await page.evaluate(() => {
+    const { game } = window;
+    const boss = game.world().foes.find((foe) => !foe.path);
+    boss.hp = 0.5;
+    game.world().fires.push({ x: boss.x, y: boss.y, vx: 0, vy: 0, radius: 3, power: 1 });
+    game.advance(6);
+  });
+  await page.waitForTimeout(1100);
+}
+
+/** たまごを追いかけて、仲間を助ける */
+const rescue = (page) =>
+  page.evaluate(() => {
+    const { game } = window;
+    const had = game.world().carry.friends.length;
+    game.advance(40, (world) => {
+      if (world.carry.friends.length > had) return false;
+      world.dragon.safe = 1;
+      if (world.egg) world.dragon.x = world.egg.x;
+    });
+    game.advance(0.6);
+  });
+
+/** 撃たせずに、秒数だけ進める。仕掛けをそのまま撮るため */
+const watch = (page, seconds) =>
+  page.evaluate((time) => {
+    window.game.advance(time, (world) => {
+      world.fireWait = 1;
+      world.friendWaits = [1, 1];
+      world.dragon.safe = Math.max(world.dragon.safe, 0.05);
+    });
+  }, seconds);
+
+async function cloudTour(page, shoot, complain) {
+  await begin(page, 'くも');
+  await watch(page, 4.6);
+  await shoot('puff');
+  await watch(page, 5.6);
+  await shoot('covers');
+  await advance(page, 3);
+  await shoot('road');
+  await rescue(page);
+  await shoot('friend');
+  await skipTo(page, 'mid');
+  await until(page, complain, 'mid', "world.foes.some((foe) => foe.pose === 'warn')");
+  await advance(page, 0.45);
+  await shoot('mid');
+  await skipTo(page, 'back');
+  await watch(page, 4);
+  await shoot('back');
+  await skipTo(page, 'boss');
+  await until(page, complain, 'boss', "world.foes[0]?.pose === 'warn'");
+  await advance(page, 0.6);
+  await shoot('warn');
+  await advance(page, 1.8);
+  await shoot('spout');
+  await finish(page);
+  await shoot('clear');
+  await press(page, 'つぎへ');
+  const { screen, stage } = await page.evaluate(() => window.game.flow());
+  if (screen !== 'friends' && screen !== 'play') complain(`次へ進みません: ${screen}`);
+  if (stage !== 3) complain(`次のステージが ${stage} です`);
+}
+
+async function stormTour(page, shoot, complain) {
+  await begin(page, 'あらし');
+  await watch(page, 3.4);
+  await shoot('bats');
+  await until(page, complain, 'wind', 'world.wind && world.wind.warn < 0.5');
+  await shoot('arrow');
+  await until(page, complain, 'blow', 'world.wind && world.wind.warn === 0');
+  await watch(page, 1);
+  await shoot('wind');
+  await rescue(page);
+  await shoot('friend');
+  await skipTo(page, 'mid');
+  await until(page, complain, 'mid', "world.foes.some((foe) => foe.pose === 'warn')");
+  await advance(page, 0.5);
+  await shoot('mid');
+  await watch(page, 2);
+  await shoot('called');
+  await skipTo(page, 'boss');
+  await page.evaluate(() => {
+    window.game.world().foes[0].hp = 300;
+    window.game.world().dragon.x = 100;
+  });
+  await until(page, complain, 'boss', 'world.bolts.length > 0');
+  await advance(page, 0.5);
+  await shoot('warn');
+  await advance(page, 0.65);
+  await shoot('thunder');
+  await finish(page);
+  await shoot('clear');
+  if (await page.$('button[aria-label="つぎへ"]')) complain('最後のステージに「つぎへ」があります');
+}
+
+/** 選ぶ画面。ボタンが画面からはみ出さず、44 以上ある */
+async function picks(page, shoot, complain) {
+  const check = async (name) => {
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll('button')]
+        .filter((button) => {
+          const { left, top, right, bottom, width, height } = button.getBoundingClientRect();
+          const out = left < 0 || top < 0 || right > innerWidth || bottom > innerHeight;
+          return out || width < 44 || height < 44;
+        })
+        .map((button) => button.getAttribute('aria-label')),
+    );
+    if (bad.length > 0) complain(`${name}: はみ出すか小さいボタン ${bad}`);
+    await shoot(name);
+  };
+  await advance(page, 0.5);
+  await check('title');
+  await press(page, 'はじめから');
+  await check('erase');
+  await press(page, 'やめる');
+  await press(page, 'はじめる');
+  await advance(page, 0.1);
+  await check('stages');
+  await press(page, 'あらし');
+  await press(page, 'かみなりリス');
+  await advance(page, 0.1);
+  await check('friends');
+  await press(page, 'しゅっぱつ');
+  await advance(page, 0.5);
+  const team = await page.evaluate(() => window.game.world().team.join());
+  if (team !== 'sheep,squirrel') complain(`選んだ組と違います: ${team}`);
+}
 const tours = Object.fromEntries(
   Object.entries(SIZES).map(([name, [width, height]]) => [name, { width, height, play: tour }]),
 );
 
 export const SCRIPTS = {
   ...tours,
+  cloud: { before: withSave({ cleared: 1, fruits: 13, friends: ['bird'] }), play: cloudTour },
+  storm: { before: withSave(TWO), play: stormTour },
+  picks: { before: withSave(THREE), play: picks },
+  picksSmall: { width: 360, height: 640, before: withSave(THREE), play: picks },
+  /** 初めての子には、まだ行けない所が見える */
+  locked: {
+    async play(page, shoot) {
+      await press(page, 'はじめる');
+      await advance(page, 0.1);
+      await shoot();
+    },
+  },
+  /** 遊んで裏に回し、読み直しても、木の実と仲間が残る。「はじめから」で消える */
+  keep: {
+    async play(page, _shoot, complain) {
+      const save = () => page.evaluate(() => window.game.flow().save);
+      const reload = async () => {
+        await page.reload();
+        await page.waitForFunction(() => window.game, null, { timeout: 15_000 });
+        await page.evaluate(() => window.game.hold(true));
+      };
+      await begin(page);
+      await page.evaluate(() => {
+        const world = window.game.world();
+        world.carry.fruits = 9;
+        world.carry.friends.push('bird');
+        world.team.push('bird');
+        window.game.advance(0.5);
+      });
+      await setHidden(page, true);
+      await reload();
+      const kept = await save();
+      if (kept.fruits !== 9 || kept.friends.join() !== 'bird') {
+        complain(`残っていません: ${JSON.stringify(kept)}`);
+      }
+      await press(page, 'はじめから');
+      await press(page, 'けす');
+      await reload();
+      const erased = await save();
+      if (erased.fruits !== 0 || erased.friends.length > 0) {
+        complain(`消えていません: ${JSON.stringify(erased)}`);
+      }
+      console.log('keep: 確かめました');
+    },
+  },
+  /** 保存を禁止したブラウザでも、遊べる */
+  denied: {
+    before: (page) =>
+      page.addInitScript(() => {
+        Object.defineProperty(window, 'localStorage', {
+          get() {
+            throw new DOMException('denied', 'SecurityError');
+          },
+        });
+      }),
+    async play(page, _shoot, complain) {
+      await begin(page);
+      await advance(page, 1);
+      await press(page, 'とめる');
+      const screen = await page.evaluate(() => window.game.flow().screen);
+      if (screen !== 'pause') complain(`遊べません: ${screen}`);
+      console.log('denied: 確かめました');
+    },
+  },
   /** 裏に回って戻っても、止まったまま。前の指も忘れている */
   hidden: {
     live: true,
     async play(page, shoot, complain) {
-      await press(page, 'はじめる');
+      await begin(page);
       await page.waitForTimeout(500);
       await page.mouse.move(195, 600);
       await page.mouse.down();
@@ -163,7 +388,7 @@ export const SCRIPTS = {
     async play(page, _shoot, complain) {
       const state = () => page.evaluate(() => window.heard?.state);
       if (await state()) complain('ボタンを押す前に、音の準備をしました');
-      await press(page, 'はじめる');
+      await begin(page);
       await page.waitForFunction(() => window.heard?.state === 'running', null, { timeout: 5000 });
       await page.waitForTimeout(1000);
       await press(page, 'とめる');
@@ -183,7 +408,7 @@ export const SCRIPTS = {
         window.AudioContext = undefined;
       }),
     async play(page) {
-      await press(page, 'はじめる');
+      await begin(page);
       await page.waitForFunction(() => window.game.world()?.clock > 1, null, { timeout: 15_000 });
       console.log('silent: 確かめました');
     },
@@ -191,7 +416,7 @@ export const SCRIPTS = {
   /** やられた・クリアの直後は、まだ見えないボタンを押せない。出てきたら押せる */
   early: {
     async play(page, _shoot, complain) {
-      await press(page, 'はじめる');
+      await begin(page);
       const touched = () =>
         page.evaluate(() => {
           const { x, y, width, height } = document
@@ -224,7 +449,7 @@ export const SCRIPTS = {
   second: {
     live: true,
     async play(page, _shoot, complain) {
-      await press(page, 'はじめる');
+      await begin(page);
       const { x, y, width } = await page.locator('button[aria-label="とめる"]').boundingBox();
       const cdp = await page.context().newCDPSession(page);
       const touch = (type, touchPoints) =>

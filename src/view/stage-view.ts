@@ -1,11 +1,15 @@
 /** 世界を絵にする。世界を読むだけで、書き換えない */
 import type { Application } from 'pixi.js';
+import type { Flow } from '../flow';
+import { isBoss } from '../rules/bosses';
 import { HEIGHT, WIDTH } from '../rules/foes';
 import { SLOTS, friendSpot } from '../rules/friends';
 import { type Look, levelOf, lookOf } from '../rules/growth';
-import type { Carry, Foe, FoeId, GameEvent, World } from '../rules/types';
+import type { Foe, FoeId, FriendId, GameEvent, Stage, World } from '../rules/types';
 import { GROW_SECONDS } from '../rules/world';
+import { STAGES } from '../stages';
 import type { Art, ArtName } from './assets';
+import { drawBolts, drawCover, drawWind } from './hazards';
 import { drawHud } from './hud';
 import { createPainter } from './painter';
 
@@ -13,7 +17,8 @@ import { createPainter } from './painter';
 export interface StageView {
   /** seconds は、前に描いてから進んだ時間。止まっている間は 0 */
   draw(world: World, seconds: number): void;
-  drawTitle(carry: Carry, seconds: number): void;
+  /** 遊んでいない間。題では主人公と仲間、選ぶ画面では空だけ */
+  drawMenu(flow: Flow, seconds: number): void;
   react(events: GameEvent[]): void;
   clear(): void;
 }
@@ -26,6 +31,16 @@ const BLINKS = 5;
 /** 終わりの場面で、主人公が出る所 */
 const ENDING = { x: 120, y: 178, seconds: 0.5 };
 const LANE = { color: 0xe2453c, half: 34 };
+const SHOTS: Record<FriendId, ArtName> = { bird: 'feather', sheep: 'wool', squirrel: 'spark' };
+const SCENES = STAGES.map(({ scene }) => scene);
+/** 合図の姿がある敵と、そのコマを替える速さ。色が大きく変わる物は、点滅が 1 秒に 3 回を超えない速さにする */
+const WARN_SPEED: Partial<Record<FoeId, number>> = {
+  beetle: 16,
+  'twin-puff': 5,
+  whale: 10,
+  'big-bat': 10,
+  'thunder-king': 5,
+};
 
 /** 少しの間だけ見える物。part は 0〜1 で、どこまで進んだか */
 interface Spark {
@@ -52,13 +67,13 @@ export function createStageView(app: Application, art: Art): StageView {
     return list[Math.floor(time * speed) % list.length];
   };
 
-  function background(seconds: number): void {
+  function background(scene: Stage['scene'], seconds: number): void {
     ground += seconds;
     const far = (ground * FAR_SPEED) % HEIGHT;
     const near = (ground * NEAR_SPEED) % HEIGHT;
     for (const [name, y] of [
-      ['forest-far', far],
-      ['forest-near', near],
+      [`${scene}-far`, far],
+      [`${scene}-near`, near],
     ] as const) {
       const image = art[name][0];
       paint.put(image, WIDTH / 2, y + HEIGHT / 2);
@@ -66,12 +81,19 @@ export function createStageView(app: Application, art: Art): StageView {
     }
   }
 
-  /** x・y から、まわりへ広がる星 */
-  function burst(x: number, y: number, count: number, reach: number, life = 0.5): void {
+  /** x・y から、まわりへ広がる小さな絵 */
+  function burst(
+    x: number,
+    y: number,
+    count: number,
+    reach: number,
+    life = 0.5,
+    name: ArtName = 'star',
+  ): void {
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
       sparks.push({
-        name: 'star',
+        name,
         life,
         age: 0,
         at: (part) => ({
@@ -89,9 +111,9 @@ export function createStageView(app: Application, art: Art): StageView {
     const near = (foe: { x: number; y: number }) => Math.hypot(foe.x - x, foe.y - y);
     const [foe] = [...lastFoes].sort((a, b) => near(a) - near(b));
     if (!foe) return;
-    const big = foe.kind === 'beetle' || foe.kind === 'big-bee';
+    const big = isBoss(foe.kind);
     sparks.push({
-      name: foe.kind as ArtName, // 新しい敵の絵は、まだ無い
+      name: foe.kind,
       life: big ? 0.9 : 0.35,
       age: 0,
       at: (part) => ({ x, y, scale: 1 - part, turn: part * Math.PI * (big ? 4 : 2) }),
@@ -109,23 +131,30 @@ export function createStageView(app: Application, art: Art): StageView {
     sparks = sparks.filter(({ age, life }) => age < life);
   }
 
+  /** 火の玉が当たった直後だけ、赤くする */
+  function tintOf({ id, hp }: { id: number; hp: number }, seconds: number): number {
+    const known = health.get(id) ?? { hp, flash: 0 };
+    known.flash = hp < known.hp ? 0.08 : Math.max(0, known.flash - seconds);
+    known.hp = hp;
+    health.set(id, known);
+    return known.flash > 0 ? 0xffb0a0 : 0xffffff;
+  }
+
   function drawFoe(foe: Foe, seconds: number): void {
-    const known = health.get(foe.id) ?? { hp: foe.hp, flash: 0 };
-    known.flash = foe.hp < known.hp ? 0.08 : Math.max(0, known.flash - seconds);
-    known.hp = foe.hp;
-    health.set(foe.id, known);
-    const look = { tint: known.flash > 0 ? 0xffb0a0 : 0xffffff };
-    if (foe.kind === 'beetle') {
-      const shaking = foe.pose !== 'normal';
-      const step = Math.floor(time * (shaking ? 16 : 5)) % 2;
-      paint.put(art.beetle[shaking ? 2 + step : step], foe.x, foe.y, look);
+    const look = { tint: tintOf(foe, seconds) };
+    const warned = WARN_SPEED[foe.kind];
+    if (warned) {
+      // 絵の後ろの 2 コマが、合図の姿
+      const warn = foe.pose !== 'normal';
+      const step = Math.floor(time * (warn ? warned : 5)) % 2;
+      paint.put(art[foe.kind][warn ? 2 + step : step], foe.x, foe.y, look);
       return;
     }
     // 大きなはちは、撃つ前に左右へ震えて、白く光る
     const warn = foe.pose === 'warn';
     const shake = warn ? (Math.floor(time * 20) % 2) * 3 - 1.5 : 0;
     const bright = warn && Math.floor(time * 10) % 2 === 0;
-    const texture = frame(foe.kind as ArtName, warn ? 24 : 14);
+    const texture = frame(foe.kind, warn ? 24 : foe.kind === 'puff' ? 4 : 14);
     paint.put(texture, foe.x + shake, foe.y, bright ? { ...look, scale: 1.08 } : look);
   }
 
@@ -137,14 +166,16 @@ export function createStageView(app: Application, art: Art): StageView {
   }
 
   /** やられたときと、クリアしたとき。ボタンに隠れないよう、まん中へ大きく出る */
-  function drawEnding({ dragon, carry, phase }: World, look: Look): void {
+  function drawEnding({ dragon, team, phase }: World, look: Look): void {
     const part = Math.min(1, ended / ENDING.seconds);
     const x = dragon.x + (ENDING.x - dragon.x) * part;
     const y = dragon.y + (ENDING.y - dragon.y) * part;
     const scale = 1 + part;
-    if (carry.friends.includes('bird')) {
-      const spot = { x: x - 26 - 30 * part, y: y + 10 + 20 * part };
-      paint.put(frame('bird-front', FLAPS), spot.x, spot.y, { scale });
+    for (const slot of SLOTS) {
+      const id = team[slot];
+      const side = slot === 0 ? -1 : 1;
+      const [dx, dy] = [side * (26 + 30 * part), 10 + 20 * part];
+      if (id) paint.put(frame(`${id}-front`, FLAPS), x + dx, y + dy, { scale });
     }
     if (phase === 'won') {
       const bounce = Math.abs(Math.sin(time * 5)) * 12;
@@ -199,44 +230,57 @@ export function createStageView(app: Application, art: Art): StageView {
       const over = world.phase === 'won' || world.phase === 'lost';
       ended = over ? ended + seconds : 0;
       const still = world.freeze > 0 || world.phase === 'lost';
-      background(still ? 0 : seconds);
+      background(world.stage.scene, still ? 0 : seconds);
       for (const foe of world.foes) drawLane(foe);
       drawThings(world);
       const fire = `fire-${lookOf(levelOf(world.carry.fruits))}` as const;
       for (const shot of world.fires) {
-        paint.put(art[shot.from ? 'feather' : fire][0], shot.x, shot.y);
+        paint.put(shot.from ? frame(SHOTS[shot.from], 6) : art[fire][0], shot.x, shot.y);
       }
       for (const foe of world.foes) drawFoe(foe, seconds);
+      for (const cover of world.covers) drawCover(paint, art, cover, tintOf(cover, seconds));
+      drawBolts(paint, art, world, time);
       for (const slot of over ? [] : SLOTS) {
-        // ひつじとリスの絵は、まだ無い
-        if (world.team[slot] !== 'bird') continue;
+        const id = world.team[slot];
+        if (!id) continue;
         const { x, y } = friendSpot(world, slot);
         // 主人公と同じく、飛ぶ間はうしろ姿、育つ瞬間は正面
-        const view = world.freeze > 0 ? 'bird-front' : 'bird-back';
-        paint.put(frame(view, FLAPS), x, y + Math.sin(time * 4) * 1.5);
+        const view = world.freeze > 0 ? 'front' : 'back';
+        paint.put(frame(`${id}-${view}`, FLAPS), x, y + Math.sin(time * 4 + slot * 2) * 1.5);
       }
       drawDragon(world);
       for (const { x, y } of world.foeShots) paint.put(art['foe-shot'][0], x, y);
+      drawWind(paint, art, world, time);
       drawSparks(seconds);
       drawHud(paint, art, world);
       paint.end();
       lastFoes = world.foes.map(({ kind, x, y }) => ({ kind, x, y }));
     },
-    drawTitle(carry, seconds) {
+    drawMenu({ screen, save, team, stage }, seconds) {
       time += seconds;
       paint.begin();
-      background(seconds);
-      const look = lookOf(levelOf(carry.fruits));
-      const y = 222 + Math.sin(time * 2.5) * 5;
-      paint.put(frame(`dragon-front-${look}`, FLAPS), WIDTH / 2, y, { scale: look === 3 ? 2 : 3 });
-      if (carry.friends.includes('bird')) {
-        paint.put(frame('bird-front', FLAPS), 48, y + 34, { scale: 2 });
+      const title = screen === 'title' || screen === 'erase';
+      background(
+        title || screen === 'stages' ? 'forest' : (SCENES[stage - 1] ?? 'forest'),
+        seconds,
+      );
+      if (screen === 'title') {
+        const look = lookOf(levelOf(save.fruits));
+        const y = 222 + Math.sin(time * 2.5) * 5;
+        const scale = look === 3 ? 2 : 3;
+        paint.put(frame(`dragon-front-${look}`, FLAPS), WIDTH / 2, y, { scale });
+        for (const slot of SLOTS) {
+          const id = team[slot];
+          const x = WIDTH / 2 + (slot === 0 ? -72 : 72);
+          if (id) paint.put(frame(`${id}-front`, FLAPS), x, y + 34, { scale: 2 });
+        }
       }
       paint.end();
     },
     react(events) {
       for (const { type, x, y } of events) {
         if (type === 'pop') spinAway(x, y);
+        else if (type === 'poof') burst(x, y, 8, 30, 0.4, 'wool');
         else if (type === 'fruit') burst(x, y, 4, 16, 0.35);
         else if (type === 'friend') burst(x, y, 10, 44, 0.8);
         else if (type === 'stronger') burst(x, y, 8, 40, 0.6);

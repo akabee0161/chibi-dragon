@@ -1,5 +1,6 @@
 /** HTML で出す物。題・ボタン・指の案内・エラーの知らせ */
-import type { Action, Flow, Screen } from '../flow';
+import { type Action, type Flow, STAGE_COUNT, type Screen } from '../flow';
+import { friendList, stageList } from './pick-screens';
 
 export interface Screens {
   show(flow: Flow): void;
@@ -14,6 +15,9 @@ export interface Screens {
 const ICONS = {
   play: '<path d="M7 4.5v15l13-7.5z"/>',
   pause: '<path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/>',
+  back: '<path d="M20 10.2H9.5V5L2.5 12l7 7v-5.2H20z"/>',
+  next: '<path d="M4 10.2h10.5V5l7 7-7 7v-5.2H4z"/>',
+  erase: '<path d="M9 2.5h6l1 2h4.5v3h-17v-3H8zM5 9h14l-1 12.5H6z"/>',
   again: '<path d="M12 5V1.5L6 6.5l6 5V8a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/>',
   home: '<path d="M12 3 2.5 11.5H5.5V20.5H10V15h4v5.5h4.5V11.5h3z"/>',
   finger:
@@ -35,10 +39,32 @@ interface Choice {
 const HOME: Choice = { label: 'おうちへ', icon: 'home', action: 'home' };
 const AGAIN: Choice = { label: 'もういちど', icon: 'again', action: 'again' };
 
-const PAGES: Partial<Record<Screen, { heading: string; choices: Choice[] }>> = {
+const BACK: Choice = { label: 'もどる', icon: 'back', action: 'back' };
+
+interface Page {
+  heading: string;
+  choices: Choice[];
+}
+
+const PAGES: Record<Screen, Page> = {
   title: {
     heading: 'ちびドラゴンの<br><b>そらのぼり</b>',
-    choices: [{ label: 'はじめる', icon: 'play', action: 'start' }],
+    choices: [
+      { label: 'はじめる', icon: 'play', action: 'start' },
+      { label: 'はじめから', icon: 'erase', action: 'erase' },
+    ],
+  },
+  erase: {
+    heading: 'ぜんぶ けして いい？',
+    choices: [
+      { label: 'けす', icon: 'erase', action: 'eraseYes' },
+      { label: 'やめる', icon: 'back', action: 'back' },
+    ],
+  },
+  stages: { heading: 'どこへ いく？', choices: [BACK] },
+  friends: {
+    heading: 'だれと いく？',
+    choices: [{ label: 'しゅっぱつ', icon: 'play', action: 'go' }, BACK],
   },
   play: {
     heading: '',
@@ -49,8 +75,21 @@ const PAGES: Partial<Record<Screen, { heading: string; choices: Choice[] }>> = {
     choices: [{ label: 'つづける', icon: 'play', action: 'resume' }, HOME],
   },
   over: { heading: 'ざんねん！', choices: [AGAIN, HOME] },
-  clear: { heading: 'やったね！', choices: [AGAIN, HOME] },
+  clear: {
+    heading: 'やったね！',
+    choices: [{ label: 'つぎへ', icon: 'next', action: 'next' }, AGAIN, HOME],
+  },
 };
+
+/** 今は選べないボタンを除く。消す記録がないときと、次のステージがないとき */
+function choicesOf({ screen, save, stage }: Flow): Choice[] {
+  const empty = save.cleared === 0 && save.fruits === 0 && save.friends.length === 0;
+  return PAGES[screen].choices.filter(
+    ({ action }) =>
+      !(screen === 'title' && action === 'erase' && empty) &&
+      !(action === 'next' && stage >= STAGE_COUNT),
+  );
+}
 
 function buttonOf({ label, icon: name, small }: Omit<Choice, 'action'>, press: () => void) {
   const button = document.createElement('button');
@@ -78,13 +117,29 @@ export function createScreens(root: HTMLElement, on: (action: Action) => void): 
     root.append(row);
   };
   return {
-    show({ screen }) {
-      const { heading = '', choices = [] } = PAGES[screen] ?? {};
+    show(flow) {
+      const { screen } = flow;
+      const focused = root.contains(document.activeElement)
+        ? document.activeElement?.getAttribute('aria-label')
+        : null;
       page(
         screen,
-        heading,
-        choices.map((choice) => buttonOf(choice, () => on(choice.action))),
+        PAGES[screen].heading,
+        choicesOf(flow).map((choice) => buttonOf(choice, () => on(choice.action))),
       );
+      const list =
+        screen === 'stages'
+          ? stageList(flow, on)
+          : screen === 'friends'
+            ? friendList(flow, on)
+            : null;
+      if (list) root.querySelector('.buttons')?.before(list);
+      // 同じ画面を作り直したとき、キーボードで選んでいたボタンへ戻す
+      if (focused && list) {
+        [...root.querySelectorAll('button')]
+          .find((button) => button.getAttribute('aria-label') === focused)
+          ?.focus();
+      }
     },
     guide(visible) {
       root.querySelector('.guide')?.remove();

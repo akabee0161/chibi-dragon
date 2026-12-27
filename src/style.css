@@ -193,3 +193,140 @@ button svg {
     visibility: hidden;
   }
 }
+
+/* 画面の外の余った所を、ステージの背景の色にそろえる */
+[data-scene="cloud"],
+[data-scene="cloud"] body {
+  background: #7fb2d8;
+}
+
+[data-scene="storm"],
+[data-scene="storm"] body {
+  background: #565a8c;
+}
+
+/* 絵の 1 コマ目だけを見せる。--dot は 1 点の大きさ */
+.picture {
+  --dot: calc(100cqw / 240);
+  flex: none;
+  width: calc(var(--w) * var(--dot));
+  height: calc(var(--h) * var(--dot));
+  background-size: calc(var(--w) * var(--frames) * var(--dot)) 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+[data-screen="stages"] h1,
+[data-screen="friends"] h1,
+[data-screen="erase"] h1 {
+  margin-top: 8cqw;
+  font-size: 9cqw;
+}
+
+[data-screen="erase"] h1 {
+  margin-top: 40cqw;
+}
+
+[data-screen="erase"] {
+  background: rgb(26 18 40 / 0.45);
+}
+
+[data-screen="stages"] .buttons,
+[data-screen="friends"] .buttons {
+  gap: 3cqw;
+  margin-bottom: 6cqw;
+}
+
+/* 下から上へのぼるように積む */
+.places {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3.5cqw;
+  margin-top: 4cqw;
+}
+
+.places button {
+  position: relative;
+  justify-content: flex-start;
+  gap: 4cqw;
+  width: 82cqw;
+  min-height: 34cqw;
+  padding: 0 4cqw;
+  color: #fff;
+  font-size: 10cqw;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.8cqw var(--edge);
+}
+
+.places [data-place="forest"] {
+  background: #6f9872;
+}
+
+.places [data-place="cloud"] {
+  background: #7fb2d8;
+}
+
+.places [data-place="storm"] {
+  background: #565a8c;
+}
+
+.places button:disabled {
+  background: #5d5670;
+  box-shadow: none;
+  cursor: default;
+}
+
+.places button:disabled .picture {
+  filter: brightness(0) opacity(0.55);
+}
+
+.places button > .picture:last-child {
+  --dot: calc(100cqw / 120);
+  position: absolute;
+  top: 2cqw;
+  right: 2.5cqw;
+}
+
+.friends {
+  display: grid;
+  gap: 3.5cqw;
+  margin-top: 6cqw;
+}
+
+.friends button {
+  justify-content: flex-start;
+  gap: 4cqw;
+  width: 82cqw;
+  min-height: 27cqw;
+  padding: 0 5cqw;
+  background: #b9b3c6;
+  color: var(--edge);
+  font-size: 8cqw;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.friends button .picture {
+  --dot: calc(100cqw / 120);
+  opacity: 0.6;
+}
+
+.friends button[aria-pressed="true"] {
+  border-color: var(--red);
+  background: var(--gold);
+}
+
+.friends button[aria-pressed="true"] .picture {
+  opacity: 1;
+}
+
+.friends button[aria-pressed="true"]::after {
+  content: "";
+  flex: none;
+  width: 5cqw;
+  height: 9cqw;
+  margin: -2cqw 0 0 auto;
+  border: solid var(--red);
+  border-width: 0 2cqw 2cqw 0;
+  transform: rotate(45deg);
+}

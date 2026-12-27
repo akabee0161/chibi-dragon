@@ -52,7 +52,12 @@ async function run(name) {
 }
 
 try {
-  await Promise.all(names.map(run));
+  // このサーバーは 2 コアで、多いと描画が遅れて時間切れになる
+  const waiting = [...names];
+  const work = async () => {
+    for (let name = waiting.shift(); name; name = waiting.shift()) await run(name);
+  };
+  await Promise.all([work(), work()]);
 } finally {
   await browser.close();
   await server.close();

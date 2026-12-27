@@ -1,4 +1,6 @@
 /** 遊んでいる間に出す印。ハート・木の実のたまり具合・ボスの体力 */
+import { BOSSES, isBoss } from '../rules/bosses';
+import { FOES } from '../rules/foes';
 import { LEVEL_FRUITS, levelOf } from '../rules/growth';
 import type { World } from '../rules/types';
 import { HEARTS } from '../rules/world';
@@ -16,6 +18,14 @@ export function gaugeOf(fruits: number): number {
   return to === undefined ? 1 : (fruits - from) / (to - from);
 }
 
+/** ボスの体力の残り。0〜1。双子は 2 匹を合わせて 1 本にする。ボスがいなければ null */
+export function bossPart({ foes }: World): number | null {
+  const kind = foes.map((foe) => foe.kind).find(isBoss);
+  if (!kind) return null;
+  const left = foes.reduce((sum, foe) => sum + (foe.kind === kind ? foe.hp : 0), 0);
+  return left / (FOES[kind].hp * (BOSSES[kind].starts?.length ?? 1));
+}
+
 function bar(paint: Painter, x: number, y: number, w: number, h: number, part: number, c: number) {
   paint.box(x - 1, y - 1, w + 2, h + 2, EDGE);
   paint.box(x, y, w, h, EMPTY);
@@ -27,6 +37,6 @@ export function drawHud(paint: Painter, art: Art, world: World): void {
   for (let i = 0; i < HEARTS; i++) paint.put(art.heart[i < hearts ? 0 : 1], 13 + i * 16, 13);
   bar(paint, 23, 26, 46, 6, gaugeOf(world.carry.fruits), 0x6fd05c);
   paint.put(art.fruit[0], 13, 28);
-  const boss = world.foes.find((foe) => !foe.path);
-  if (boss) bar(paint, 78, 9, 110, 8, boss.hp / boss.maxHp, 0xb48cf5);
+  const boss = bossPart(world);
+  if (boss !== null) bar(paint, 78, 9, 110, 8, boss, 0xb48cf5);
 }
