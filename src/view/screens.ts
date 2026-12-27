@@ -35,7 +35,7 @@ interface Choice {
 const HOME: Choice = { label: 'おうちへ', icon: 'home', action: 'home' };
 const AGAIN: Choice = { label: 'もういちど', icon: 'again', action: 'again' };
 
-const PAGES: Record<Screen, { heading: string; choices: Choice[] }> = {
+const PAGES: Partial<Record<Screen, { heading: string; choices: Choice[] }>> = {
   title: {
     heading: 'ちびドラゴンの<br><b>そらのぼり</b>',
     choices: [{ label: 'はじめる', icon: 'play', action: 'start' }],
@@ -79,7 +79,7 @@ export function createScreens(root: HTMLElement, on: (action: Action) => void): 
   };
   return {
     show({ screen }) {
-      const { heading, choices } = PAGES[screen];
+      const { heading = '', choices = [] } = PAGES[screen] ?? {};
       page(
         screen,
         heading,

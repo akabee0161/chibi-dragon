@@ -1,37 +1,159 @@
-import { type Flow, next, start } from './flow';
+import { type Action, type Flow, type Screen, next, openStages, start } from './flow';
+import type { FriendId } from './rules/types';
+import { EMPTY, type Save } from './save';
 
-const fed = { fruits: 9, friends: ['bird' as const] };
-const go = (flow: Flow, ...actions: Parameters<typeof next>[1][]) =>
-  actions.reduce((now, action) => next(now, action), flow);
+const ALL: FriendId[] = ['bird', 'sheep', 'squirrel'];
+const saveOf = (changes: Partial<Save> = {}): Save => ({ ...EMPTY, friends: [], ...changes });
+const go = (flow: Flow, ...actions: Action[]) =>
+  actions.reduce<Flow>((now, action) => next(now, action), flow);
+const at = (screen: Screen, changes: Partial<Flow> = {}): Flow => ({
+  ...start(saveOf({ cleared: 1 })),
+  screen,
+  ...changes,
+});
+const fed = { carry: { fruits: 9, friends: ['bird' as const] }, team: ['bird' as const] };
 
-it('題から始まり、遊び、止めて、再開できる', () => {
-  expect(start().screen).toBe('title');
-  expect(go(start(), 'start').screen).toBe('play');
-  expect(go(start(), 'start', 'pause').screen).toBe('pause');
-  expect(go(start(), 'start', 'pause', 'resume').screen).toBe('play');
-  expect(go(start(), 'start', 'pause', 'home').screen).toBe('title');
+it('題から始まり、ステージを選ぶと遊べる', () => {
+  expect(start(EMPTY).screen).toBe('title');
+  expect(go(start(EMPTY), 'start').screen).toBe('stages');
+  expect(go(start(EMPTY), 'start', { stage: 1 })).toMatchObject({ screen: 'play', stage: 1 });
 });
 
-it('やられても、育った強さと仲間を持ってやり直す', () => {
-  const over = next(go(start(), 'start'), 'lost', fed);
-  expect(over).toEqual({ screen: 'over', carry: fed });
-  expect(next(over, 'again')).toEqual({ screen: 'play', carry: fed });
-});
-
-it('クリアの後は、題へ戻るか、もう一度遊べる', () => {
-  const clear = next(go(start(), 'start'), 'won', fed);
-  expect(clear.screen).toBe('clear');
-  expect(next(clear, 'again')).toEqual({ screen: 'play', carry: fed });
-  expect(go(clear, 'home', 'start')).toEqual({ screen: 'play', carry: fed });
-});
-
-it('途中で題へ戻っても、集めた木の実は残る', () => {
-  const paused = next(go(start(), 'start'), 'pause', fed);
-  expect(go(paused, 'home', 'start').carry).toEqual(fed);
+it.each<[Screen, Action, Screen]>([
+  ['title', 'erase', 'erase'],
+  ['erase', 'eraseYes', 'title'],
+  ['erase', 'back', 'title'],
+  ['stages', 'back', 'title'],
+  ['friends', 'go', 'play'],
+  ['friends', 'back', 'stages'],
+  ['play', 'pause', 'pause'],
+  ['play', 'lost', 'over'],
+  ['play', 'won', 'clear'],
+  ['pause', 'resume', 'play'],
+  ['pause', 'home', 'stages'],
+  ['over', 'again', 'play'],
+  ['over', 'home', 'stages'],
+  ['clear', 'again', 'play'],
+  ['clear', 'home', 'stages'],
+  ['clear', 'next', 'play'],
+])('%s で %s → %s', (from, action, to) => {
+  expect(next(at(from), action).screen).toBe(to);
 });
 
 it('その画面にない操作は、何も変えない', () => {
-  const title = start();
-  expect(next(title, 'pause')).toBe(title);
-  expect(next(title, 'won', fed)).toBe(title);
+  const title = start(EMPTY);
+  for (const action of ['pause', 'won', 'go', 'next', { stage: 1 }, { friend: 'bird' }] as const) {
+    expect(next(title, action, fed)).toBe(title);
+  }
+  const play = at('play');
+  expect(next(play, 'start')).toBe(play);
+});
+
+describe('ステージを選ぶ', () => {
+  it('クリアした次まで開く。3 つより先はない', () => {
+    expect([0, 1, 2, 3, 9999].map((cleared) => openStages(saveOf({ cleared })))).toEqual([
+      1, 2, 3, 3, 3,
+    ]);
+  });
+
+  it.each([0, 3, 4, 1.5])('まだ開いていない・ないステージ %s は、選べない', (stage) => {
+    const flow = at('stages');
+    expect(next(flow, { stage })).toBe(flow);
+  });
+
+  it('全部開いていても、4 番目は選べない', () => {
+    const flow = at('stages', { save: saveOf({ cleared: 3 }) });
+    expect(next(flow, { stage: 4 })).toBe(flow);
+  });
+
+  it('仲間が 2 匹までなら、全員を連れてすぐ始まる', () => {
+    const flow = at('stages', { save: saveOf({ cleared: 2, friends: ['bird', 'sheep'] }) });
+    expect(next(flow, { stage: 2 })).toMatchObject({
+      screen: 'play',
+      stage: 2,
+      team: ['bird', 'sheep'],
+    });
+  });
+
+  it('仲間が 3 匹以上なら、仲間を選ぶ画面へ行く', () => {
+    const flow = at('stages', { save: saveOf({ cleared: 2, friends: ALL }) });
+    expect(next(flow, { stage: 2 })).toMatchObject({ screen: 'friends', stage: 2 });
+  });
+});
+
+describe('仲間を選ぶ', () => {
+  const save = saveOf({ cleared: 2, friends: ALL });
+  const choosing = next({ ...start(save), screen: 'stages' }, { stage: 1 });
+
+  it('始めは、先に助けた 2 匹が選ばれている', () => {
+    expect(choosing.team).toEqual(['bird', 'sheep']);
+  });
+
+  it('もう一度押すと外れ、0 匹でも出発できる', () => {
+    const alone = go(choosing, { friend: 'bird' }, { friend: 'sheep' });
+    expect(alone.team).toEqual([]);
+    expect(next(alone, 'go')).toMatchObject({ screen: 'play', team: [] });
+  });
+
+  it('2 匹いる所で 3 匹目を選ぶと、先に選んだ方が外れる', () => {
+    expect(next(choosing, { friend: 'squirrel' }).team).toEqual(['sheep', 'squirrel']);
+  });
+
+  it('助けていない仲間は選べない', () => {
+    const flow = { ...choosing, save: saveOf({ friends: ['bird', 'sheep'] }) };
+    expect(next(flow, { friend: 'squirrel' })).toBe(flow);
+  });
+
+  it('前に選んだ組は、次に開いたときも選ばれている', () => {
+    const again = go(choosing, { friend: 'squirrel' }, 'go', 'pause', 'home', { stage: 2 });
+    expect(again).toMatchObject({ screen: 'friends', team: ['sheep', 'squirrel'] });
+  });
+});
+
+describe('進み具合', () => {
+  it.each(['pause', 'lost', 'won'] as const)('%s で、木の実と仲間が残る', (action) => {
+    expect(next(at('play'), action, fed).save).toMatchObject(fed.carry);
+  });
+
+  it('クリアしたステージが残り、前のステージを遊び直しても減らない', () => {
+    const won = (cleared: number, stage: number) =>
+      next(at('play', { stage, save: saveOf({ cleared }) }), 'won', fed).save.cleared;
+    expect(won(0, 1)).toBe(1);
+    expect(won(1, 2)).toBe(2);
+    expect(won(2, 1)).toBe(2);
+  });
+
+  it('やられても、クリアしたことにはならない', () => {
+    expect(next(at('play', { stage: 2 }), 'lost', fed).save.cleared).toBe(1);
+  });
+
+  it('やられたら、入れ替わった組のままやり直す', () => {
+    const team: FriendId[] = ['squirrel', 'sheep'];
+    const result = { carry: { fruits: 25, friends: ALL }, team };
+    const over = next(at('play', { stage: 3, team: ['bird', 'sheep'] }), 'lost', result);
+    expect(next(over, 'again')).toMatchObject({
+      screen: 'play',
+      stage: 3,
+      team,
+      save: { fruits: 25, friends: ALL },
+    });
+  });
+
+  it('クリアの後の「つぎへ」は、次のステージを選んだのと同じ', () => {
+    const clear = at('clear', { stage: 1, save: saveOf({ cleared: 1, friends: ['bird'] }) });
+    expect(next(clear, 'next')).toMatchObject({ screen: 'play', stage: 2, team: ['bird'] });
+    const many = at('clear', { stage: 1, save: saveOf({ cleared: 1, friends: ALL }) });
+    expect(next(many, 'next')).toMatchObject({ screen: 'friends', stage: 2 });
+  });
+
+  it('最後のステージでは、次へ進まない', () => {
+    const clear = at('clear', { stage: 3, save: saveOf({ cleared: 3 }) });
+    expect(next(clear, 'next')).toBe(clear);
+  });
+
+  it('消すと、初めてに戻る', () => {
+    const full = start(saveOf({ cleared: 3, fruits: 60, friends: ALL }));
+    expect(go(full, 'erase', 'eraseYes')).toEqual(start(EMPTY));
+    expect(go(full, 'erase', 'back')).toEqual(full);
+  });
 });

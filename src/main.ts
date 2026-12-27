@@ -8,6 +8,7 @@ import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
 import type { GameEvent, World } from './rules/types';
 import { createWorld, step } from './rules/world';
+import { EMPTY } from './save';
 import { FOREST } from './stages/forest';
 import './style.css';
 import { loadArt } from './view/assets';
@@ -34,7 +35,7 @@ const screens = createScreens(overlay, (action) => {
   void sound.unlock();
   act(action);
 });
-let flow: Flow = start();
+let flow: Flow = start(EMPTY);
 let world: World | null = null;
 /** 押すと動くことが分かるまでの残り。0 になったら案内を出さない */
 let guideLeft = GUIDE_MOVE;
@@ -61,12 +62,15 @@ async function boot(home: HTMLElement): Promise<void> {
 
   act = (action) => {
     const before = flow;
-    flow = next(flow, action, world?.carry);
+    const team = world?.carry.friends.slice(0, 2) ?? [];
+    flow = next(flow, action, world ? { carry: world.carry, team } : undefined);
+    // 選ぶ画面ができるまでは、題とステージ 1 の間を直に行き来する
+    if (flow.screen === 'stages') flow = next(flow, action === 'start' ? { stage: 1 } : 'back');
     if (flow === before) return;
     input.reset();
     if (flow.screen === 'title') world = null;
     if (action === 'start' || action === 'again') {
-      world = createWorld(FOREST, flow.carry);
+      world = createWorld(FOREST, flow.save);
       view.clear();
     }
     screens.show(flow);
@@ -105,7 +109,7 @@ async function boot(home: HTMLElement): Promise<void> {
 
   const draw = (seconds: number) => {
     if (world) view.draw(world, flow.screen === 'pause' ? 0 : seconds);
-    else view.drawTitle(flow.carry, seconds);
+    else view.drawTitle(flow.save, seconds);
   };
 
   let held = false;

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { type Action, type Screen, start } from '../flow';
+import { EMPTY } from '../save';
 import { createScreens } from './screens';
 
 function setUp() {
   const root = document.createElement('div');
   const actions: Action[] = [];
   const screens = createScreens(root, (action) => actions.push(action));
-  const show = (screen: Screen) => screens.show({ ...start(), screen });
+  const show = (screen: Screen) => screens.show({ ...start(EMPTY), screen });
   const labels = () =>
     [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
   const press = (label: string) =>
