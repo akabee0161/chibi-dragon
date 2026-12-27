@@ -1,6 +1,6 @@
 # ちびドラゴンの そらのぼり
 
-5〜8 歳の子が、指 1 本で遊べる縦スクロールシューティング。スマホのブラウザで動く。題は仮。
+5〜8 歳の子が、指 1 本で遊べる縦スクロールシューティング。スマホと PC のブラウザで動く。公開先は https://ankardo.com/play/chibi-dragon/ 。
 
 ステージは、森・雲・嵐・雪山・星空の 5 つ。通しで 11〜12 分。
 
@@ -66,6 +66,17 @@ npm run dev
 | `src/mml-fm-audio/` | FM 音源（別のリポジトリからのコピー。元の版は `UPSTREAM.md`） |
 | `src/main.ts` | 全部のつなぎ合わせ |
 | `tools/` | 絵の描画・難しさの測定・音の書き出し・撮影 |
+
+## 公開
+
+| すること | 起きること |
+|---|---|
+| `main` に push（PR のマージ） | 本番 `https://ankardo.com/play/chibi-dragon/`（`deploy.yml`） |
+| `develop` に push（PR のマージ） | 確認用のプレビュー。ログインした人だけが開ける（`preview.yml`） |
+
+どちらも、リポジトリの Secrets の `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を使う。
+
+`package-lock.json` は、`node_modules` の無い場所で `npx npm@10 install --package-lock-only` で作る。npm 11 で作ると、npm 10 で動く CI の `npm ci` が止まることがある。
 
 ## ライセンス
 

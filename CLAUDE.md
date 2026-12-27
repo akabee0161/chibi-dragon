@@ -38,4 +38,6 @@
 
 ## 進め方
 
-- GitHub のリポジトリ作成・push・PR・公開は、依頼者が頼んだときだけ行う
+- 機能ブランチ → `develop` への PR をマージすると、確認用のプレビュー（`https://develop-ankardo-game-chibi-dragon.akabee0161.workers.dev/play/chibi-dragon/`、ログインが要る）が上がる。`develop` → `main` への PR をマージすると本番に出る
+- 本番に出す前の承認は付けていない。`main` へのマージが、そのまま本番のデプロイになる。マージは、依頼者の合図を待つ
+- push・PR は、依頼者が頼んだときだけ行う。`package-lock.json` の作り方は README の「公開」
