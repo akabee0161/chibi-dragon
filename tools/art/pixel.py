@@ -37,6 +37,15 @@ P = {
     "E": "#e0cda8",
     "x": "#6b6478",
     "X": "#433c54",
+    "q": "#b0713f",
+    "Q": "#7e4a2c",
+    "j": "#ecca9a",
+    "f": "#f7c6e0",
+    "F": "#d891bd",
+    "z": "#b7b2cf",
+    "Z": "#8782a8",
+    "a": "#e86a92",
+    "A": "#a83c6c",
 }
 K = list(P)
 IDX = {c: i + 1 for i, c in enumerate(K)}
@@ -75,7 +84,14 @@ class L:
         px = s.im.load()
         for y in range(s.H):
             for x in range(s.W):
-                c = Counter(px[x * SS + i, y * SS + j] for i in range(0, SS) for j in range(0, SS))
+                # 1 色だけのマスは、数えずに決める
+                left, top = x * SS, y * SS
+                tile = s.im.crop((left, top, left + SS, top + SS)).tobytes()
+                if tile.count(tile[0]) == len(tile):
+                    if tile[0]:
+                        g[y][x] = K[tile[0] - 1]
+                    continue
+                c = Counter(px[left + i, top + j] for i in range(0, SS) for j in range(0, SS))
                 if c[0] <= SS * SS * 0.5:
                     c.pop(0, None)
                     g[y][x] = K[c.most_common(1)[0][0] - 1]

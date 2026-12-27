@@ -32,6 +32,25 @@ const WANTED: Record<string, [number, number, number]> = {
   'fire-2': [10, 12, 1],
   'fire-3': [12, 14, 1],
   feather: [8, 10, 1],
+  'sheep-back': [24, 24, 2],
+  'sheep-front': [24, 24, 2],
+  'squirrel-back': [24, 28, 2],
+  'squirrel-front': [24, 28, 2],
+  wool: [10, 10, 1],
+  spark: [10, 10, 2],
+  puff: [28, 24, 2],
+  'twin-puff': [48, 40, 4],
+  cover: [48, 36, 2],
+  whale: [96, 72, 4],
+  bat: [26, 20, 2],
+  'big-bat': [64, 48, 4],
+  'thunder-king': [88, 80, 4],
+  bolt: [40, 71, 2],
+  'wind-arrow': [24, 16, 1],
+  'cloud-far': [240, 426, 1],
+  'cloud-near': [240, 426, 1],
+  'storm-far': [240, 426, 1],
+  'storm-near': [240, 426, 1],
   'foe-shot': [10, 10, 1],
   heart: [14, 14, 2],
   star: [12, 12, 1],
@@ -95,7 +114,9 @@ it.each(Object.entries(WANTED))('%s の大きさとコマ数が合う', (name, [
   expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([w * frames, h]);
 });
 
-it.each(['forest-far', 'forest-near'])('%s は縦につなげても切れ目が目立たない', (name) => {
+const GROUNDS = Object.keys(WANTED).filter((name) => /-(far|near)$/.test(name));
+
+it.each(GROUNDS)('%s は縦につなげても切れ目が目立たない', (name) => {
   const lines = rows(png(name));
   const [first, last] = [lines[0], lines.at(-1)];
   let different = 0;

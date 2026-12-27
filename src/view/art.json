@@ -83,18 +83,6 @@
     "h": 28,
     "frames": 2
   },
-  "bird-back": {
-    "file": "bird-back.png",
-    "w": 24,
-    "h": 24,
-    "frames": 2
-  },
-  "bird-front": {
-    "file": "bird-front.png",
-    "w": 24,
-    "h": 24,
-    "frames": 2
-  },
   "fruit": {
     "file": "fruit.png",
     "w": 14,
@@ -125,12 +113,6 @@
     "h": 14,
     "frames": 1
   },
-  "feather": {
-    "file": "feather.png",
-    "w": 8,
-    "h": 10,
-    "frames": 1
-  },
   "foe-shot": {
     "file": "foe-shot.png",
     "w": 10,
@@ -157,6 +139,138 @@
   },
   "forest-near": {
     "file": "forest-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "bird-back": {
+    "file": "bird-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "bird-front": {
+    "file": "bird-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "feather": {
+    "file": "feather.png",
+    "w": 8,
+    "h": 10,
+    "frames": 1
+  },
+  "sheep-back": {
+    "file": "sheep-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "sheep-front": {
+    "file": "sheep-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "squirrel-back": {
+    "file": "squirrel-back.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "squirrel-front": {
+    "file": "squirrel-front.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "wool": {
+    "file": "wool.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "spark": {
+    "file": "spark.png",
+    "w": 10,
+    "h": 10,
+    "frames": 2
+  },
+  "puff": {
+    "file": "puff.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "twin-puff": {
+    "file": "twin-puff.png",
+    "w": 48,
+    "h": 40,
+    "frames": 4
+  },
+  "cover": {
+    "file": "cover.png",
+    "w": 48,
+    "h": 36,
+    "frames": 2
+  },
+  "whale": {
+    "file": "whale.png",
+    "w": 96,
+    "h": 72,
+    "frames": 4
+  },
+  "cloud-far": {
+    "file": "cloud-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "cloud-near": {
+    "file": "cloud-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "bat": {
+    "file": "bat.png",
+    "w": 26,
+    "h": 20,
+    "frames": 2
+  },
+  "big-bat": {
+    "file": "big-bat.png",
+    "w": 64,
+    "h": 48,
+    "frames": 4
+  },
+  "thunder-king": {
+    "file": "thunder-king.png",
+    "w": 88,
+    "h": 80,
+    "frames": 4
+  },
+  "bolt": {
+    "file": "bolt.png",
+    "w": 40,
+    "h": 71,
+    "frames": 2
+  },
+  "wind-arrow": {
+    "file": "wind-arrow.png",
+    "w": 24,
+    "h": 16,
+    "frames": 1
+  },
+  "storm-far": {
+    "file": "storm-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "storm-near": {
+    "file": "storm-near.png",
     "w": 240,
     "h": 426,
     "frames": 1

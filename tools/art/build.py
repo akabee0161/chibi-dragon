@@ -5,8 +5,11 @@ from pathlib import Path
 
 from PIL import Image
 
+from draw_cloud import CLOUD
 from draw_dragon import ST, dragon
 from draw_forest import FOREST
+from draw_friends import FRIENDS
+from draw_storm import STORM
 from pixel import img
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +22,7 @@ def sheets():
         yield f"dragon-back-{st}", [img(dragon(st, f, "back")) for f in range(4)]
         yield f"dragon-front-{st}", [img(dragon(st, f, "front")) for f in range(4)]
         yield f"dragon-dizzy-{st}", [img(dragon(st, 1, "dizzy"))]
-    for name, draw in FOREST.items():
+    for name, draw in {**FOREST, **FRIENDS, **CLOUD, **STORM}.items():
         yield name, draw()
 
 

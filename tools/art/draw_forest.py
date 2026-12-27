@@ -1,26 +1,11 @@
-"""ステージ 1（森）の敵・仲間・拾う物・弾・背景。どの関数もコマの一覧を返す"""
+"""ステージ 1（森）の敵・拾う物・弾・背景。どの関数もコマの一覧を返す"""
 
 import math
 import random
 
-from PIL import Image, ImageDraw
+from kit import H, W, Ground, blank, rgb, shift
 
 from pixel import L, img, over
-
-
-def blank(w, h):
-    return [[None] * w for _ in range(h)]
-
-
-def shift(g, dx, dy):
-    """絵を点の単位でずらす。はみ出した分は捨てる"""
-    h, w = len(g), len(g[0])
-    out = blank(w, h)
-    for y in range(h):
-        for x in range(w):
-            if g[y][x] and 0 <= x + dx < w and 0 <= y + dy < h:
-                out[y + dy][x + dx] = g[y][x]
-    return out
 
 
 def bee(body, stripe, light, angry):
@@ -223,45 +208,6 @@ def egg():
     return frames
 
 
-def bird(view):
-    """仲間のことり。view は back（うしろ姿。目は見えず、くちばしの先が上に出る）か front（正面）。24×24"""
-    frames = []
-    for f in range(2):
-        W = H = 24
-        out = blank(W, H)
-        l = L(W, H)
-        l.poly([(10, 17), (8.5, 22.5), (12, 20.8), (15.5, 22.5), (14, 17)], "t")
-        over(out, l.low())
-        l = L(W, H)
-        if f == 0:
-            l.poly([(14, 11), (19, 6), (23, 7.5), (21, 13), (16, 17)], "s", True)
-            l.line((18, 14.5), (21.5, 9), 1.2, "t", True)
-        else:
-            l.poly([(14, 11.5), (19, 12), (21.5, 17.5), (17.5, 18), (14.5, 17)], "s", True)
-            l.line((16, 16.5), (20, 16.5), 1.2, "t", True)
-        over(out, l.low())
-        l = L(W, H)
-        l.poly([(9.4, 5.4), (12, 0.8), (14.6, 5.4)], "m")
-        over(out, l.low())
-        l = L(W, H)
-        l.ell(12, 12, 5.4, 6.8, "s")
-        l.ell(12, 8.3, 5.2, 4.6, "s")
-        l.ell(10, 7, 2, 1.7, "S")
-        if view == "front":
-            l.ell(10.2, 13.5, 1.5, 2.8, "S")
-        over(out, l.low())
-        if view == "front":
-            for x, y in ((8, 7), (8, 8)):
-                out[y][x] = out[y][W - 1 - x] = "k"
-            out[9][11] = out[9][12] = out[10][11] = out[10][12] = "g"
-        else:
-            # 首の後ろの筋と、背中の羽の重なり
-            for x, y in ((9, 11), (10, 12), (11, 13), (9, 14), (10, 15), (11, 16)):
-                out[y][x] = out[y][W - 1 - x] = "t"
-        frames.append(img(out))
-    return frames
-
-
 def fruit(size):
     """木の実。赤い実に緑の葉。size は一辺"""
     k = size / 14
@@ -302,15 +248,6 @@ def fire(w, h):
     return [img([["d" if c == "o" else c for c in row] for row in out])]
 
 
-def feather():
-    """ことりが撃つ羽。8×10"""
-    l = L(8, 10)
-    l.poly([(4, 1), (6.6, 4), (5.8, 7.4), (4, 9), (2.2, 7.4), (1.4, 4)], "S")
-    l.line((4, 2.6), (4, 8.4), 1, "w")
-    out = l.low()
-    return [img([["t" if c == "o" else c for c in row] for row in out])]
-
-
 def foe_shot():
     """敵の弾。濃い紫の丸に、白い縁。10×10"""
     l = L(10, 10)
@@ -349,25 +286,6 @@ def star():
 
 # ---- 背景。主人公と弾が目立つように、彩度を落とした緑だけで描く ----
 
-W, H = 240, 426
-
-
-class Ground:
-    """上と下がつながる絵。y をはみ出した分は、反対側にも描く"""
-
-    def __init__(self, fill):
-        self.im = Image.new("RGBA", (W, H), fill)
-        self.d = ImageDraw.Draw(self.im)
-
-    def disc(self, x, y, r, c):
-        for dy in (-H, 0, H):
-            if -r <= y + dy <= H + r:
-                self.d.ellipse([x - r, y + dy - r, x + r, y + dy + r], fill=c)
-
-    def dot(self, x, y, c):
-        self.im.putpixel((int(x) % W, int(y) % H), c)
-
-
 def tree(g, rnd, x, y, r, tones):
     """上から見た木。まわりをでこぼこにし、左上を明るくする"""
     shade, dark, base, light = tones
@@ -387,10 +305,6 @@ def tree(g, rnd, x, y, r, tones):
     g.disc(x - r * 0.1, y - r * 0.12, r * 0.6, base)
     for dx, dy, k in ((-0.35, -0.4, 0.26), (0.12, -0.5, 0.18), (-0.5, 0.02, 0.15)):
         g.disc(x + dx * r, y + dy * r, r * k, light)
-
-
-def rgb(code):
-    return tuple(int(code[i : i + 2], 16) for i in (1, 3, 5)) + (255,)
 
 
 def river(y):
@@ -458,14 +372,11 @@ FOREST = {
     "big-bee": big_bee,
     "beetle": beetle,
     "egg": egg,
-    "bird-back": lambda: bird("back"),
-    "bird-front": lambda: bird("front"),
     "fruit": lambda: fruit(14),
     "big-fruit": lambda: fruit(28),
     "fire-1": lambda: fire(8, 10),
     "fire-2": lambda: fire(10, 12),
     "fire-3": lambda: fire(12, 14),
-    "feather": feather,
     "foe-shot": foe_shot,
     "heart": heart,
     "star": star,
