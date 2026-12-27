@@ -143,6 +143,42 @@
     "h": 426,
     "frames": 1
   },
+  "dragonfly-back": {
+    "file": "dragonfly-back.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "dragonfly-front": {
+    "file": "dragonfly-front.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "hummingbird-back": {
+    "file": "hummingbird-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "hummingbird-front": {
+    "file": "hummingbird-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "needle": {
+    "file": "needle.png",
+    "w": 6,
+    "h": 14,
+    "frames": 1
+  },
+  "nectar": {
+    "file": "nectar.png",
+    "w": 8,
+    "h": 8,
+    "frames": 1
+  },
   "bird-back": {
     "file": "bird-back.png",
     "w": 24,
@@ -289,6 +325,96 @@
   },
   "storm-near": {
     "file": "storm-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "longtail": {
+    "file": "longtail.png",
+    "w": 22,
+    "h": 20,
+    "frames": 2
+  },
+  "longtail-pair": {
+    "file": "longtail-pair.png",
+    "w": 34,
+    "h": 24,
+    "frames": 2
+  },
+  "big-longtail": {
+    "file": "big-longtail.png",
+    "w": 64,
+    "h": 56,
+    "frames": 4
+  },
+  "mid-longtail": {
+    "file": "mid-longtail.png",
+    "w": 44,
+    "h": 38,
+    "frames": 4
+  },
+  "ice-eagle": {
+    "file": "ice-eagle.png",
+    "w": 104,
+    "h": 80,
+    "frames": 4
+  },
+  "ice": {
+    "file": "ice.png",
+    "w": 40,
+    "h": 32,
+    "frames": 2
+  },
+  "snow-far": {
+    "file": "snow-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "snow-near": {
+    "file": "snow-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "swallow": {
+    "file": "swallow.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "dark-dragon": {
+    "file": "dark-dragon.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "night-dragon": {
+    "file": "night-dragon.png",
+    "w": 128,
+    "h": 104,
+    "frames": 4
+  },
+  "night-dragon-happy": {
+    "file": "night-dragon-happy.png",
+    "w": 128,
+    "h": 104,
+    "frames": 2
+  },
+  "flame": {
+    "file": "flame.png",
+    "w": 100,
+    "h": 71,
+    "frames": 2
+  },
+  "star-far": {
+    "file": "star-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "star-near": {
+    "file": "star-near.png",
     "w": 240,
     "h": 426,
     "frames": 1

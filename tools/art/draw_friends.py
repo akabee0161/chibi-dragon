@@ -1,4 +1,4 @@
-"""仲間 3 匹と、その弾。back はうしろ姿（目・鼻・口を描かない）、front は正面"""
+"""仲間 5 匹と、その弾。back はうしろ姿（目・鼻・口を描かない）、front は正面"""
 
 from kit import blank, dots
 from pixel import L, img, over
@@ -179,7 +179,115 @@ def glow():
     return frames
 
 
+def dragonfly(view):
+    """トンボ。細長い体と、左右 2 枚ずつの長い羽、大きな目。28×24"""
+    frames = []
+    for f in range(2):
+        W, H = 28, 24
+        out = blank(W, H)
+        l = L(W, H)
+        if f == 0:
+            l.poly([(15, 8.6), (21, 3.4), (26.6, 2.4), (27.2, 5.2), (22, 8.4), (15, 10.4)], "c", True)
+            l.poly([(15, 10), (22, 10.4), (26, 13), (24.6, 15.6), (19.6, 14.4), (15, 12)], "c", True)
+        else:
+            l.poly([(15, 8.4), (22, 6.4), (27.2, 7.4), (26.8, 10.2), (21, 10.4), (15, 10.6)], "c", True)
+            l.poly([(15, 10.4), (20.4, 12.6), (24, 17), (21.6, 18.8), (17.4, 16), (15, 12.6)], "c", True)
+        over(out, l.low())
+        dots(out, ((2, 3),) if f == 0 else ((2, 8),), "5")
+        # しっぽ
+        l = L(W, H)
+        l.poly([(12.6, 11), (15.4, 11), (15, 23), (13, 23)], "4")
+        over(out, l.low())
+        for y in (15, 18, 21):
+            dots(out, ((13, y),), "5")
+        l = L(W, H)
+        l.ell(14, 10, 2.7, 3.2, "4")
+        l.ell(13.4, 9.4, 1.2, 1.6, "6")
+        over(out, l.low())
+        l = L(W, H)
+        if view == "back":
+            l.ell(14, 4.8, 3, 2.6, "5")
+            l.ell(16.8, 4.2, 2.6, 2.6, "i", True)
+            over(out, l.low())
+            dots(out, ((10, 3),), "w")
+        else:
+            l.ell(14, 6, 4, 3.4, "b")
+            l.ell(17.8, 4.8, 3.1, 3.4, "i", True)
+            over(out, l.low())
+            dots(out, ((10, 4), (10, 5), (11, 4), (11, 5)), "k")
+            dots(out, ((10, 4), (16, 4)), "w", False)
+            dots(out, ((13, 7),), "d")
+        frames.append(img(out))
+    return frames
+
+
+def hummingbird(view):
+    """ハチドリ。緑の体と長いくちばし、赤紫ののど、細くとがった羽。24×24"""
+    frames = []
+    for f in range(2):
+        W = H = 24
+        out = blank(W, H)
+        # 二またの尾
+        l = L(W, H)
+        l.poly([(12, 16), (14.4, 16), (16.8, 23), (13.6, 21.6), (12, 19.4)], "D", True)
+        over(out, l.low())
+        l = L(W, H)
+        if f == 0:
+            l.poly([(14, 12.6), (16, 7), (22.6, 2.2), (22, 7.6), (18.6, 12), (15, 15)], "6", True)
+            l.line((15.6, 12), (21, 5), 0.9, "4", True)
+        else:
+            l.poly([(14, 11.6), (19, 11), (23.6, 15.6), (19.6, 16.6), (15, 15.4)], "6", True)
+            l.line((15.6, 13), (21.4, 14.8), 0.9, "4", True)
+        over(out, l.low())
+        if view == "back":
+            l = L(W, H)
+            l.poly([(11, 9), (11.2, 1), (12.8, 1), (13, 9)], "m")
+            over(out, l.low())
+        l = L(W, H)
+        l.poly([(10, 11), (14, 11), (15.6, 15.6), (12, 20), (8.4, 15.6)], "l")
+        l.ell(12, 9.4, 4.5, 3.6, "l")
+        if view == "back":
+            l.ell(10.8, 8.2, 1.5, 1.3, "i")
+            l.line((12, 14), (12, 18), 1.1, "D")
+            over(out, l.low())
+            # 首の切れ目と、背中の羽の重なり
+            dots(out, ((9, 12), (10, 13), (11, 13), (9, 15), (10, 16)), "D")
+        else:
+            l.poly([(9.6, 13), (14.4, 13), (12, 18)], "e")
+            l.ell(12, 13.4, 3.2, 2.2, "a")
+            over(out, l.low())
+            dots(out, ((10, 8), (10, 9)), "k")
+            # 長いくちばし。ななめ下へ向け、正面でも長さが分かるようにする
+            l = L(W, H)
+            l.poly([(11, 11.4), (12.6, 10.4), (20.4, 15.4), (19.8, 16.4)], "m")
+            over(out, l.low())
+        frames.append(img(out))
+    return frames
+
+
+def needle():
+    """トンボが撃つ、突き抜ける細い光。6×14"""
+    l = L(6, 14)
+    l.poly([(3, 0.4), (4.6, 5), (3.6, 13.6), (2.4, 13.6), (1.4, 5)], "6")
+    l.line((3, 3), (3, 10), 1, "w")
+    return [img([["5" if c == "o" else c for c in row] for row in l.low()])]
+
+
+def nectar():
+    """ハチドリが撃つ、花のみつの玉。8×8"""
+    l = L(8, 8)
+    l.ell(4, 4, 2.8, 2.8, "a")
+    l.ell(3.4, 3.4, 1.2, 1.2, "w")
+    return [img([["A" if c == "o" else c for c in row] for row in l.low()])]
+
+
 FRIENDS = {
+    "dragonfly-back": lambda: dragonfly("back"),
+    "dragonfly-front": lambda: dragonfly("front"),
+    "hummingbird-back": lambda: hummingbird("back"),
+    "hummingbird-front": lambda: hummingbird("front"),
+    "needle": needle,
+    "nectar": nectar,
     "bird-back": lambda: bird("back"),
     "bird-front": lambda: bird("front"),
     "feather": feather,
