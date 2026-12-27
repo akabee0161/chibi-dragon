@@ -5,6 +5,8 @@ export interface Screens {
   show(flow: Flow): void;
   /** 指でなぞる絵の案内 */
   guide(visible: boolean): void;
+  /** 絵の読み込みを待つ間 */
+  loading(): void;
   /** 絵を読み込めなかったとき */
   fail(): void;
 }
@@ -56,6 +58,8 @@ function buttonOf({ label, icon: name, small }: Omit<Choice, 'action'>, press: (
   button.setAttribute('aria-label', label);
   button.innerHTML = small ? icon(name) : `${icon(name)}<span>${label}</span>`;
   button.addEventListener('click', press);
+  // 遊んでいる指を置いたまま別の指で押すと、click が出ない。遊びの中のボタンは、触れたときに効かせる
+  if (small) button.addEventListener('pointerdown', press);
   return button;
 }
 
@@ -89,6 +93,9 @@ export function createScreens(root: HTMLElement, on: (action: Action) => void): 
       guide.className = 'guide';
       guide.innerHTML = icon('finger');
       root.append(guide);
+    },
+    loading() {
+      page('loading', 'よみこみちゅう', []);
     },
     fail() {
       page('fail', 'よみこめませんでした', [buttonOf(AGAIN, () => location.reload())]);

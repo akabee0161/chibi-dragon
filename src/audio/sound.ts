@@ -3,7 +3,7 @@ import { FmAudio } from '../mml-fm-audio/packages/runtime/src/index.ts';
 import { EFFECTS, type EffectId, SONGS, type SongId } from './songs';
 
 export interface Sound {
-  /** ボタンを押した操作の中で呼ぶ。1 回目だけ、音の準備をする */
+  /** ボタンを押した操作の中で呼ぶ。1 回目は音の準備をし、次からは止まった音を動かし直す */
   unlock(): Promise<void>;
   /** 流す曲を変える。null なら止める。今と同じ曲なら、そのまま続ける */
   bgm(id: SongId | null): void;
@@ -74,7 +74,9 @@ export function createSound(init: () => Promise<FmAudio> = initAudio): Sound {
 
   return {
     unlock() {
-      preparing ??= prepare();
+      if (!preparing) preparing = prepare();
+      // 電話などで外から止められた音は、押した操作の中で動かし直す
+      else if (!paused) void follow();
       return preparing;
     },
     bgm(id) {

@@ -39,6 +39,20 @@ it.each<[Screen, string, Action]>([
   expect(actions).toEqual([action]);
 });
 
+it('とめるは、触れたときに効く。2 本目の指では click が出ない', () => {
+  const { root, show, actions } = setUp();
+  show('play');
+  root.querySelector('button')?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  expect(actions).toEqual(['pause']);
+});
+
+it('読み込みを待つ間は、よみこみちゅうと出す', () => {
+  const { root, screens, labels } = setUp();
+  screens.loading();
+  expect(root.textContent).toContain('よみこみちゅう');
+  expect(labels()).toEqual([]);
+});
+
 it('読み込めなかったら、もういちどのボタンを出す', () => {
   const { root, screens, labels } = setUp();
   screens.fail();
@@ -69,6 +83,8 @@ it('画面の文字に漢字がない', () => {
     show(screen);
     read();
   }
+  screens.loading();
+  read();
   screens.fail();
   read();
   expect(texts.join('')).toContain('ちびドラゴン');

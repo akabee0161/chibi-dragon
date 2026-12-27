@@ -62,11 +62,11 @@ const BEETLE = {
   moveSeconds: 3,
   /** 動き始めてから撃つまでの秒数。1.5 秒ごとに 2 発 */
   shootAt: [1, 2.5],
-  spread: 18,
+  spread: 14,
   chargeSpeed: 380,
   chargeEnd: 400,
-  /** ここまで下りる間に、覚えた列へ寄る */
-  lineUp: 160,
+  /** 合図の間に、覚えた列の上へ寄り終わるまでの秒数 */
+  sideSeconds: 0.7,
   backSeconds: 1.5,
 };
 
@@ -124,16 +124,16 @@ function moveBeetle(foe: Foe, dragonX: number, dt: number, acts: BossActs): void
     }
     if (foe.beat < BEETLE.moveSeconds) return;
     change(foe, 'warn', 'warn');
+    foe.homeX = foe.x;
     foe.aimX = Math.max(foe.radius, Math.min(WIDTH - foe.radius, dragonX));
     acts.warn();
   } else if (foe.mode === 'warn') {
-    if (foe.beat < WARN_SECONDS) return;
-    foe.homeX = foe.x;
-    change(foe, 'charge', 'charge');
+    // 斜めに下りると、赤い帯の外でも当たる。震えながら列の上へ寄ってから、真下へ下りる
+    const part = Math.min(1, foe.beat / BEETLE.sideSeconds);
+    foe.x = foe.homeX + (foe.aimX - foe.homeX) * part;
+    if (foe.beat >= WARN_SECONDS) change(foe, 'charge', 'charge');
   } else if (foe.mode === 'charge') {
     foe.y = Math.min(BEETLE.chargeEnd, BEETLE.y + BEETLE.chargeSpeed * foe.beat);
-    const part = Math.min(1, (foe.y - BEETLE.y) / BEETLE.lineUp);
-    foe.x = foe.homeX + (foe.aimX - foe.homeX) * part;
     if (foe.y >= BEETLE.chargeEnd) change(foe, 'back');
   } else {
     const part = Math.min(1, foe.beat / BEETLE.backSeconds);

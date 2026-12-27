@@ -186,17 +186,22 @@ function advance(world: World, dt: number, events: GameEvent[]): void {
   if (world.egg) world.egg.y += EGG_SPEED * dt;
 }
 
+/** 体が画面に入り始めるまでは、火の玉を当てない。見ないうちに倒れるのを防ぐ */
+const seen = (thing: Drop) => inside(thing, 8);
+
 /** 火の玉が敵とたまごに当たる */
 function burn(world: World, events: GameEvent[]): void {
   world.fires = world.fires.filter((shot) => {
-    const foe = world.foes.find((f) => f.hp > 0 && near(shot, f, shot.radius + f.radius));
+    const foe = world.foes.find(
+      (f) => f.hp > 0 && seen(f) && near(shot, f, shot.radius + f.radius),
+    );
     if (foe) {
       foe.hp -= shot.power;
       if (foe.hp <= 0) defeat(world, foe, events);
       return false;
     }
     const { egg } = world;
-    if (egg && near(shot, egg, shot.radius + EGG_RADIUS)) {
+    if (egg && seen(egg) && near(shot, egg, shot.radius + EGG_RADIUS)) {
       egg.hp -= shot.power;
       if (egg.hp <= 0) hatch(world, egg, events);
       return false;

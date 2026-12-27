@@ -150,6 +150,12 @@ button svg {
   animation: appear 0.4s 0.5s both;
 }
 
+/* すぐに終わる読み込みでは、文字をちらつかせない */
+[data-screen="loading"] {
+  animation: appear 0.4s 0.6s both;
+}
+
+[data-screen="loading"] h1,
 [data-screen="fail"] h1 {
   font-size: 7.5cqw;
 }
@@ -180,8 +186,10 @@ button svg {
   }
 }
 
+/* 見えないうちは押せないように、visibility も変える */
 @keyframes appear {
   from {
     opacity: 0;
+    visibility: hidden;
   }
 }

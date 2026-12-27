@@ -188,6 +188,76 @@ export const SCRIPTS = {
       console.log('silent: 確かめました');
     },
   },
+  /** やられた・クリアの直後は、まだ見えないボタンを押せない。出てきたら押せる */
+  early: {
+    async play(page, _shoot, complain) {
+      await press(page, 'はじめる');
+      const touched = () =>
+        page.evaluate(() => {
+          const { x, y, width, height } = document
+            .querySelector('.buttons button')
+            .getBoundingClientRect();
+          return (
+            document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') !== null
+          );
+        });
+      for (const phase of ['lost', 'won']) {
+        await page.evaluate((goal) => {
+          const { game } = window;
+          const world = game.world();
+          world.dragon.hearts = 1;
+          if (goal === 'lost')
+            world.foeShots.push({ ...world.dragon, vx: 0, vy: 0, radius: 5, power: 1 });
+          else world.beaten = 3;
+          game.advance(1);
+        }, phase);
+        const screen = await page.evaluate(() => window.game.flow().screen);
+        if (screen === 'play') complain(`${phase} になりません`);
+        if (await touched()) complain(`${screen}: 見えないボタンを押せます`);
+        // 押せるようになるまで待つ。押せないままなら、時間切れで失敗する
+        await press(page, 'もういちど');
+      }
+      console.log('early: 確かめました');
+    },
+  },
+  /** 指を置いたまま、別の指で止める */
+  second: {
+    live: true,
+    async play(page, _shoot, complain) {
+      await press(page, 'はじめる');
+      const { x, y, width } = await page.locator('button[aria-label="とめる"]').boundingBox();
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type, touchPoints) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      const first = { x: 195, y: 600, id: 1 };
+      await touch('touchStart', [first]);
+      await touch('touchStart', [first, { x: x + width / 2, y: y + width / 2, id: 2 }]);
+      await touch('touchEnd', [first]);
+      await page.waitForTimeout(200);
+      const screen = await page.evaluate(() => window.game.flow().screen);
+      if (screen !== 'pause') complain(`2 本目の指で止まりません: ${screen}`);
+      console.log('second: 確かめました');
+    },
+  },
+  /** 絵が返ってこないとき。待っていることを見せ、長ければ「もういちど」を出す */
+  stuck: {
+    broken: true,
+    before: async (page) => {
+      await page.clock.install();
+      await page.route('**/art/bee.png', () => {});
+    },
+    async play(page, shoot, complain) {
+      await page.waitForFunction(
+        () => document.querySelector('.screens')?.textContent.includes('よみこみちゅう'),
+        null,
+        { timeout: 5000, polling: 100 },
+      );
+      await page.clock.runFor(21_000);
+      const text = await page.textContent('.screens');
+      if (!text.includes('よみこめませんでした')) complain(`知らせが出ません: ${text}`);
+      await shoot();
+    },
+  },
   /** 絵を読み込めないとき */
   broken: {
     broken: true,

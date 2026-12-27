@@ -41,7 +41,7 @@ async function run(name) {
   };
   try {
     await before?.(page);
-    await page.goto(url);
+    await page.goto(url, { waitUntil: broken ? 'domcontentloaded' : 'load' });
     if (!broken) await page.waitForFunction(() => window.game, null, { timeout: 15_000 });
     if (!live && !broken) await page.evaluate(() => window.game.hold(true));
     await play(page, shoot, complain);

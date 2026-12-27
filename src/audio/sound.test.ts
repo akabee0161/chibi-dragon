@@ -89,6 +89,17 @@ it('止めると音も止まり、再開すると続く。準備の途中で止�
   expect(log.suspended).toBe(2);
 });
 
+it('外から音を止められても、次にボタンを押すと戻る。止めている間は動かさない', async () => {
+  const { log, audio } = fakeAudio();
+  const sound = createSound(async () => audio);
+  await sound.unlock();
+  await sound.unlock();
+  expect(log.resumed).toBe(1);
+  sound.pause();
+  await sound.unlock();
+  expect(log.resumed).toBe(1);
+});
+
 it('画面が表に戻って音源が先に動き出しても、止めている間は止め直す', async () => {
   const page = new EventTarget();
   vi.stubGlobal('document', page);

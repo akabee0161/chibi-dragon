@@ -102,16 +102,16 @@ describe('大きなはち', () => {
 });
 
 describe('カブトムシ', () => {
-  it('突進の 0.8 秒以上前に合図を出し、その場で震える', () => {
+  it('突進の 0.8 秒以上前に合図を出し、その間に、覚えた列の上へ寄る', () => {
     const world = reach('boss');
     world.dragon.safe = 999;
     let warned = 0;
     while (boss(world).pose !== 'warn') warned += count(calm(world, FRAME), 'warn');
     expect(warned).toBe(1);
-    const { x, y } = boss(world);
-    calm(world, 0.5);
-    expect(boss(world)).toMatchObject({ x, y });
-    expect(until(world, 'charge') + 0.5).toBeGreaterThanOrEqual(0.8);
+    const { y } = boss(world);
+    calm(world, 0.75);
+    expect(boss(world)).toMatchObject({ x: boss(world).aimX, y });
+    expect(until(world, 'charge') + 0.75).toBeGreaterThanOrEqual(0.8);
   });
 
   it.each([
@@ -128,6 +128,28 @@ describe('カブトムシ', () => {
     until(world, 'charge');
     calm(world, 1);
     expect(world.dragon.hearts).toBe(hearts);
+  });
+
+  it('赤い帯の外へよければ、どの高さにいても突進に当たらない', () => {
+    const hit: string[] = [];
+    for (const lane of [30, 120, 210]) {
+      for (const y of [140, 180, 220, 260, 340]) {
+        for (const aside of [-60, -42, 42, 60]) {
+          const x = lane + aside;
+          if (x < 12 || x > 228) continue;
+          const world = reach('boss');
+          Object.assign(world.dragon, { x: lane, y, safe: 999 });
+          until(world, 'warn');
+          expect(boss(world).aimX).toBe(lane);
+          world.foeShots = [];
+          Object.assign(world.dragon, { x, safe: 0 });
+          until(world, 'charge');
+          until(world, 'normal');
+          if (world.dragon.hearts < 3) hit.push(`列 ${lane} から ${aside}、高さ ${y}`);
+        }
+      }
+    }
+    expect(hit).toEqual([]);
   });
 
   it('突進は下の端まで来て、1.5 秒ほどで上へ戻る。突進中も弾が当たる', () => {

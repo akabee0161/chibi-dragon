@@ -16,6 +16,8 @@ import { createStageView } from './view/stage-view';
 
 /** 指の案内は、これだけ動かしたら消す */
 const GUIDE_MOVE = 20;
+/** 読み込みを待つ長さ */
+const LOADING_LIMIT_MS = 20_000;
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('#app がありません');
@@ -151,7 +153,12 @@ async function boot(home: HTMLElement): Promise<void> {
   requestAnimationFrame(loop);
 }
 
-boot(root).catch((error) => {
-  console.error('始められません', error);
-  screens.fail();
-});
+screens.loading();
+// 読み込みが返ってこないときも、押せるボタンを出す。後から届けば、そのまま題の画面へ進む
+const waiting = setTimeout(() => screens.fail(), LOADING_LIMIT_MS);
+boot(root)
+  .catch((error) => {
+    console.error('始められません', error);
+    screens.fail();
+  })
+  .finally(() => clearTimeout(waiting));

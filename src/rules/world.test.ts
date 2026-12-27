@@ -219,3 +219,23 @@ it('始めに渡した持ち物を書き換えない', () => {
   expect(world.carry.fruits).toBe(8);
   expect(carry.fruits).toBe(7);
 });
+
+it.each([
+  ['上の外', 'down', 60, 0.1],
+  ['横の外', 'swoop-left', 60, 0.1],
+] as const)('%sにいて見えない敵には、火の玉が当たらない', (_, path, x, age) => {
+  const world = worldOf();
+  const foe = addFoe(world, 'bee', x, path, age);
+  world.fires.push({ x: foe.x, y: foe.y, vx: 0, vy: 0, radius: 6, power: 9 });
+  step(world, STILL, 1 / 60);
+  expect(world.foes).toContain(foe);
+  expect(foe.hp).toBe(2);
+});
+
+it('まだ見えないたまごには、火の玉が当たらない', () => {
+  const world = worldOf();
+  world.egg = { x: 60, y: -12, hp: 1 };
+  world.fires.push({ x: 60, y: -9, vx: 0, vy: 0, radius: 6, power: 9 });
+  step(world, STILL, 1 / 60);
+  expect(world.egg?.hp).toBe(1);
+});
