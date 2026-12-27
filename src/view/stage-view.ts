@@ -1,5 +1,4 @@
 /** 世界を絵にする。世界を読むだけで、書き換えない */
-import type { Application } from 'pixi.js';
 import type { Flow } from '../flow';
 import { isBoss } from '../rules/bosses';
 import { SWAN_BAND, swanFacing } from '../rules/bosses/swan';
@@ -12,7 +11,8 @@ import { STAGES } from '../stages';
 import type { Art, ArtName } from './assets';
 import { drawBolts, drawCover, drawWind } from './hazards';
 import { drawHud } from './hud';
-import { createPainter } from './painter';
+import type { Painter } from './painter';
+import { drawSky } from './sky';
 
 /** 絵の部品を並べるだけで、画面に出すのは app.render() を呼ぶ側 */
 export interface StageView {
@@ -24,8 +24,6 @@ export interface StageView {
   clear(): void;
 }
 
-const FAR_SPEED = 30;
-const NEAR_SPEED = 55;
 const FLAPS = 8;
 /** 当たった後の点滅。1 秒に 5 回 */
 const BLINKS = 5;
@@ -57,9 +55,7 @@ interface Spark {
   at(part: number): { x: number; y: number; scale?: number; turn?: number; alpha?: number };
 }
 
-export function createStageView(app: Application, art: Art): StageView {
-  const paint = createPainter();
-  app.stage.addChild(paint.layer);
+export function createStageView(paint: Painter, art: Art): StageView {
   let time = 0;
   let ground = 0;
   /** 終わりの場面になってからの秒数 */
@@ -76,16 +72,7 @@ export function createStageView(app: Application, art: Art): StageView {
 
   function background(scene: Stage['scene'], seconds: number): void {
     ground += seconds;
-    const far = (ground * FAR_SPEED) % HEIGHT;
-    const near = (ground * NEAR_SPEED) % HEIGHT;
-    for (const [name, y] of [
-      [`${scene}-far`, far],
-      [`${scene}-near`, near],
-    ] as const) {
-      const image = art[name][0];
-      paint.put(image, WIDTH / 2, y + HEIGHT / 2);
-      paint.put(image, WIDTH / 2, y - HEIGHT / 2);
-    }
+    drawSky(paint, art, scene, ground);
   }
 
   /** x・y から、まわりへ広がる小さな絵 */
@@ -119,6 +106,13 @@ export function createStageView(app: Application, art: Art): StageView {
     const [foe] = [...lastFoes].sort((a, b) => near(a) - near(b));
     if (!foe) return;
     const big = isBoss(foe.kind);
+    if (foe.kind === 'night-dragon') {
+      // 大ドラゴンは消えずに、笑って上へ飛んでいく
+      const up = (part: number) => ({ x, y: y - (y + 80) * part * part });
+      sparks.push({ name: 'night-dragon-happy', life: 2.4, age: 0, at: up });
+      burst(x, y, 10, 90, 1.2);
+      return;
+    }
     sparks.push({
       name: foe.kind,
       life: big ? 0.9 : 0.35,

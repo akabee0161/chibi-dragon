@@ -156,6 +156,26 @@ describe('進み具合', () => {
     expect(next(many, 'next')).toMatchObject({ screen: 'friends', stage: 2 });
   });
 
+  it('ステージ 5 だけは、最後の場面を通ってからクリアになる。その前に保存する', () => {
+    const won = { ...fed, beaten: 3 };
+    for (const stage of [1, 2, 3, 4]) {
+      expect(next(at('play', { stage }), 'won', won).screen).toBe('clear');
+    }
+    const ending = next(at('play', { stage: 5, save: saveOf({ cleared: 4 }) }), 'won', won);
+    expect(ending).toMatchObject({ screen: 'ending', stage: 5, save: { cleared: 5 } });
+    expect(next(ending, 'skip')).toMatchObject({ screen: 'clear', stage: 5 });
+    // 遊び直しでも流れる
+    const again = next(at('play', { stage: 5, save: saveOf({ cleared: 5 }) }), 'won', won);
+    expect(again.screen).toBe('ending');
+  });
+
+  it('最後の場面で効くのは、とばすだけ', () => {
+    const ending = at('ending', { stage: 5 });
+    for (const action of ['pause', 'home', 'again', 'next', 'won', 'back'] as const) {
+      expect(next(ending, action)).toBe(ending);
+    }
+  });
+
   it('最後のステージでは、次へ進まない', () => {
     const clear = at('clear', { stage: 5, save: saveOf({ cleared: 5 }) });
     expect(next(clear, 'next')).toBe(clear);

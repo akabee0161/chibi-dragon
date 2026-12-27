@@ -12,6 +12,8 @@ import { loadSave, writeSave } from './save';
 import { STAGES } from './stages';
 import './style.css';
 import { loadArt } from './view/assets';
+import { createFinale } from './view/finale';
+import { createPainter } from './view/painter';
 import { createScreens } from './view/screens';
 import { createStageView } from './view/stage-view';
 
@@ -61,7 +63,10 @@ async function boot(home: HTMLElement): Promise<void> {
     }),
   ]);
   stage.prepend(app.canvas);
-  const view = createStageView(app, art);
+  const paint = createPainter();
+  app.stage.addChild(paint.layer);
+  const view = createStageView(paint, art);
+  const finale = createFinale(paint, art);
   const input = createInput(home, () => app.canvas.clientWidth / WIDTH || 1);
 
   act = (action) => {
@@ -76,6 +81,7 @@ async function boot(home: HTMLElement): Promise<void> {
       world = createWorld(STAGES[flow.stage - 1] ?? STAGES[0], flow.save, flow.team);
       view.clear();
     }
+    if (flow.screen === 'ending') finale.reset();
     showScreen();
     playMusic();
   };
@@ -91,7 +97,7 @@ async function boot(home: HTMLElement): Promise<void> {
   /** 今の画面に合う曲を流す。止めている間は、曲もそのまま止める */
   const playMusic = () => {
     if (flow.screen === 'pause') return sound.pause();
-    if (MENUS.has(flow.screen)) sound.bgm('title');
+    if (MENUS.has(flow.screen) || flow.screen === 'ending') sound.bgm('title');
     else if (flow.screen === 'clear') sound.bgm('clear');
     else if (flow.screen === 'over' || !world || world.beaten !== null) sound.bgm(null);
     else sound.bgm(world.phase === 'boss' ? 'boss' : songOf(world.stage.scene));
@@ -117,8 +123,16 @@ async function boot(home: HTMLElement): Promise<void> {
     else if (now.phase === 'won') act('won');
   };
 
+  const drawEnding = (seconds: number) => {
+    finale.draw(flow, seconds);
+    const saying = finale.saying();
+    if (saying) screens.say(saying);
+    if (finale.done()) act('skip');
+  };
+
   const draw = (seconds: number) => {
-    if (world) view.draw(world, flow.screen === 'pause' ? 0 : seconds);
+    if (flow.screen === 'ending') drawEnding(seconds);
+    else if (world) view.draw(world, flow.screen === 'pause' ? 0 : seconds);
     else view.drawMenu(flow, seconds);
   };
 

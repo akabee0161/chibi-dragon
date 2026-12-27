@@ -22,6 +22,7 @@ it.each<[Screen, string[]]>([
   ['pause', ['つづける', 'おうちへ']],
   ['over', ['もういちど', 'おうちへ']],
   ['clear', ['つぎへ', 'もういちど', 'おうちへ']],
+  ['ending', ['とばす']],
 ])('%s のボタン', (screen, wanted) => {
   const { show, labels } = setUp();
   show(screen);
@@ -75,6 +76,18 @@ it('指の案内は、出したときだけ見える', () => {
   expect(root.querySelector('.guide')).toBeNull();
 });
 
+it('最後の言葉は、言ったときだけ出て、次の画面では消える', () => {
+  const { root, screens, show } = setUp();
+  show('ending');
+  expect(root.textContent).not.toContain('ともだち');
+  screens.say('みんな ともだち！');
+  screens.say('みんな ともだち！');
+  expect(root.querySelectorAll('.saying')).toHaveLength(1);
+  expect(root.textContent).toContain('みんな ともだち！');
+  show('clear');
+  expect(root.textContent).not.toContain('ともだち');
+});
+
 it('画面の文字に漢字がない', () => {
   const { root, screens, show } = setUp();
   const texts: string[] = [];
@@ -84,10 +97,12 @@ it('画面の文字に漢字がない', () => {
       texts.push(element.getAttribute('aria-label') ?? '');
     }
   };
-  for (const screen of ['title', 'play', 'pause', 'over', 'clear'] as const) {
+  for (const screen of ['title', 'play', 'pause', 'over', 'clear', 'ending'] as const) {
     show(screen);
     read();
   }
+  screens.say('みんな ともだち！');
+  read();
   screens.loading();
   read();
   screens.fail();
@@ -125,6 +140,18 @@ describe('続けて 2 回押したとき', () => {
     vi.advanceTimersByTime(400);
     press('もり');
     expect(actions).toEqual([{ stage: 1 }]);
+  });
+
+  it('最後の場面に入って 1 秒は、とばすが効かない。ボスを倒した指が当たるため', () => {
+    const { show, press, actions } = setUp();
+    show('play');
+    show('ending');
+    vi.advanceTimersByTime(900);
+    press('とばす');
+    expect(actions).toEqual([]);
+    vi.advanceTimersByTime(200);
+    press('とばす');
+    expect(actions).toEqual(['skip']);
   });
 
   it('同じ画面を作り直しただけなら、すぐ押せる', () => {

@@ -6,6 +6,8 @@ export interface Screens {
   show(flow: Flow): void;
   /** 指でなぞる絵の案内 */
   guide(visible: boolean): void;
+  /** 最後の場面の言葉。次の画面に変わると消える */
+  say(text: string): void;
   /** 絵の読み込みを待つ間 */
   loading(): void;
   /** 絵を読み込めなかったとき */
@@ -75,6 +77,10 @@ const PAGES: Record<Screen, Page> = {
     choices: [{ label: 'つづける', icon: 'play', action: 'resume' }, HOME],
   },
   over: { heading: 'ざんねん！', choices: [AGAIN, HOME] },
+  ending: {
+    heading: '',
+    choices: [{ label: 'とばす', icon: 'next', action: 'skip', small: true }],
+  },
   clear: {
     heading: 'やったね！',
     choices: [{ label: 'つぎへ', icon: 'next', action: 'next' }, AGAIN, HOME],
@@ -104,6 +110,13 @@ function buttonOf({ label, icon: name, small }: Omit<Choice, 'action'>, press: (
 
 /** 選ぶ画面に入れ替わってから、押せるようになるまで。続けて押した 2 回目を、次の画面に効かせない */
 const SETTLE_MS = 300;
+/** 最後の場面は、ボスを倒した指がボタンに当たりやすいので、長めにする */
+const ENDING_SETTLE_MS = 1000;
+
+function settleOf(screen: Screen): number {
+  if (screen === 'ending') return ENDING_SETTLE_MS;
+  return MENUS.has(screen) ? SETTLE_MS : 0;
+}
 
 export function createScreens(root: HTMLElement, act: (action: Action) => void): Screens {
   let shown: Screen | null = null;
@@ -128,7 +141,7 @@ export function createScreens(root: HTMLElement, act: (action: Action) => void):
     show(flow) {
       const { screen } = flow;
       if (shown && shown !== screen) {
-        readyAt = MENUS.has(screen) ? performance.now() + SETTLE_MS : 0;
+        readyAt = performance.now() + settleOf(screen);
       }
       shown = screen;
       const focused = root.contains(document.activeElement)
@@ -160,6 +173,13 @@ export function createScreens(root: HTMLElement, act: (action: Action) => void):
       guide.className = 'guide';
       guide.innerHTML = icon('finger');
       root.append(guide);
+    },
+    say(text) {
+      if (root.querySelector('.saying')) return;
+      const saying = document.createElement('p');
+      saying.className = 'saying';
+      saying.textContent = text;
+      root.append(saying);
     },
     loading() {
       page('loading', 'よみこみちゅう', []);

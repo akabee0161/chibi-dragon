@@ -10,6 +10,8 @@ const PLACES: { name: string; scene: Stage['scene']; boss: ArtName }[] = [
   { name: 'もり', scene: 'forest', boss: 'beetle' },
   { name: 'くも', scene: 'cloud', boss: 'swan' },
   { name: 'あらし', scene: 'storm', boss: 'eagle-owl' },
+  { name: 'ゆきやま', scene: 'snow', boss: 'ice-eagle' },
+  { name: 'ほしぞら', scene: 'star', boss: 'night-dragon' },
 ];
 
 /** 折り返してよい所で分けておく */

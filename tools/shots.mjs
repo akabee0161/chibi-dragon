@@ -21,6 +21,11 @@ const withSave = (save) => (page) =>
   page.addInitScript((text) => {
     localStorage.setItem('chibi-dragon:save:v1', text);
   }, JSON.stringify(save));
+/** まだ記録がないときだけ入れる。読み直しを確かめる台本で使う */
+const withSaveOnce = (save) => (page) =>
+  page.addInitScript((text) => {
+    localStorage['chibi-dragon:save:v1'] ??= text;
+  }, JSON.stringify(save));
 const TWO = { cleared: 2, fruits: 28, friends: ['bird', 'ladybug'] };
 const THREE = { cleared: 3, fruits: 47, friends: ['bird', 'ladybug', 'firefly'] };
 
@@ -254,7 +259,78 @@ async function stormTour(page, shoot, complain) {
   await shoot('thunder');
   await finish(page);
   await shoot('clear');
-  if (await page.$('button[aria-label="つぎへ"]')) complain('最後のステージに「つぎへ」があります');
+  if (!(await page.$('button[aria-label="つぎへ"]'))) complain('「つぎへ」がありません');
+}
+
+/** 仲間を選ぶ画面を通って、ステージを始める */
+const beginWith = async (page, place) => {
+  await begin(page, place);
+  await press(page, 'しゅっぱつ');
+};
+
+const screenOf = (page) => page.evaluate(() => window.game.flow().screen);
+
+/** 夜の大ドラゴンを倒して、最後の場面に入った所まで進める */
+async function toEnding(page) {
+  await beginWith(page, 'ほしぞら');
+  await skipTo(page, 'boss');
+  await page.evaluate(() => {
+    const { game } = window;
+    const boss = game.world().foes.find((foe) => !foe.path);
+    boss.hp = 0.5;
+    game.world().fires.push({ x: boss.x, y: boss.y, vx: 0, vy: 0, radius: 3, power: 1 });
+    game.advance(5, () => game.flow().screen === 'play');
+  });
+}
+
+/** 最後の場面。とばす・最後まで見る・途中で読み直す */
+async function ending(page, shoot, complain) {
+  const wants = async (name, wanted) => {
+    const screen = await screenOf(page);
+    if (screen !== wanted) complain(`${name}: ${wanted} のはずが ${screen}`);
+  };
+  await toEnding(page);
+  await wants('倒した後', 'ending');
+  await advance(page, 1.2);
+  await shoot('meet');
+  await advance(page, 2);
+  await shoot('gather');
+  await advance(page, 3.5);
+  await shoot('fly');
+  await advance(page, 2.5);
+  await shoot('fly2');
+  await advance(page, 3.5);
+  await page.waitForTimeout(500);
+  await shoot('face');
+  await wants('終わる前', 'ending');
+  await advance(page, 3);
+  await wants('見終わった後', 'clear');
+  await page.waitForTimeout(1100);
+  await shoot('clear');
+  await press(page, 'おうちへ');
+  // 途中で読み直しても、クリアは残る
+  await page.evaluate(() => {
+    const save = { cleared: 4, fruits: 64, friends: ['bird', 'ladybug', 'firefly', 'dragonfly'] };
+    localStorage.setItem('chibi-dragon:save:v1', JSON.stringify(save));
+  });
+  const reload = async () => {
+    await page.goto(page.url());
+    await page.waitForFunction(() => window.game, null, { timeout: 15_000 });
+    await page.evaluate(() => window.game.hold(true));
+  };
+  await reload();
+  await toEnding(page);
+  await wants('もう一度', 'ending');
+  await reload();
+  const { cleared } = await page.evaluate(() => window.game.flow().save);
+  if (cleared !== 5) complain(`途中で閉じると、クリアが ${cleared} になります`);
+  // とばす。入ってから 1 秒は効かない
+  await toEnding(page);
+  await page.click('button[aria-label="とばす"]');
+  await wants('すぐ押したとき', 'ending');
+  await page.waitForTimeout(1000);
+  await page.click('button[aria-label="とばす"]');
+  await wants('とばした後', 'clear');
 }
 
 /** 選ぶ画面。ボタンが画面からはみ出さず、44 以上ある */
@@ -289,6 +365,12 @@ async function picks(page, shoot, complain) {
   const team = await page.evaluate(() => window.game.world().team.join());
   if (team !== 'ladybug,firefly') complain(`選んだ組と違います: ${team}`);
 }
+const ALL = {
+  cleared: 5,
+  fruits: 82,
+  friends: ['bird', 'ladybug', 'firefly', 'dragonfly', 'hummingbird'],
+};
+
 const tours = Object.fromEntries(
   Object.entries(SIZES).map(([name, [width, height]]) => [name, { width, height, play: tour }]),
 );
@@ -297,6 +379,7 @@ export const SCRIPTS = {
   ...tours,
   cloud: { before: withSave({ cleared: 1, fruits: 13, friends: ['bird'] }), play: cloudTour },
   storm: { before: withSave(TWO), play: stormTour },
+  ending: { before: withSaveOnce(ALL), play: ending },
   picks: { before: withSave(THREE), play: picks },
   picksSmall: { width: 360, height: 640, before: withSave(THREE), play: picks },
   /** 初めての子には、まだ行けない所が見える */

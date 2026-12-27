@@ -26,14 +26,21 @@ function setUp(save: Partial<Save>, changes: Partial<Flow>) {
 }
 
 describe('ステージを選ぶ画面', () => {
-  it('もり・くも・あらしが、この順に並ぶ', () => {
-    const { labels } = setUp({ cleared: 2 }, { screen: 'stages' });
-    expect(labels()).toEqual(['もり', 'くも', 'あらし', 'もどる']);
+  it('5 つが、のぼる順に並ぶ', () => {
+    const { labels } = setUp({ cleared: 4 }, { screen: 'stages' });
+    expect(labels()).toEqual(['もり', 'くも', 'あらし', 'ゆきやま', 'ほしぞら', 'もどる']);
   });
 
   it('まだ開いていない所は、そう伝え、押せない', () => {
     const { labels, press, actions } = setUp({}, { screen: 'stages' });
-    expect(labels()).toEqual(['もり', 'くも まだ いけないよ', 'あらし まだ いけないよ', 'もどる']);
+    expect(labels()).toEqual([
+      'もり',
+      'くも まだ いけないよ',
+      'あらし まだ いけないよ',
+      'ゆきやま まだ いけないよ',
+      'ほしぞら まだ いけないよ',
+      'もどる',
+    ]);
     press('くも まだ いけないよ');
     expect(actions).toEqual([]);
   });
@@ -55,6 +62,12 @@ describe('仲間を選ぶ画面', () => {
     for (const name of ['ことり', 'テントウムシ', 'ホタル']) {
       expect(root.textContent).toContain(name);
     }
+  });
+
+  it('5 匹とも、名前で選べる', () => {
+    const friends = ['bird', 'ladybug', 'firefly', 'dragonfly', 'hummingbird'] as const;
+    const { labels } = setUp({ cleared: 5, friends: [...friends] }, { screen: 'friends' });
+    expect(labels().slice(0, 5)).toEqual(['ことり', 'テントウムシ', 'ホタル', 'トンボ', 'ハチドリ']);
   });
 
   it('長い名前は、ことばの切れ目で折り返す', () => {

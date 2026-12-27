@@ -3,7 +3,16 @@ import { fruitsAfterClear } from './rules/growth';
 import type { Carry, FriendId } from './rules/types';
 import { EMPTY, type Save } from './save';
 
-export type Screen = 'title' | 'erase' | 'stages' | 'friends' | 'play' | 'pause' | 'over' | 'clear';
+export type Screen =
+  | 'title'
+  | 'erase'
+  | 'stages'
+  | 'friends'
+  | 'play'
+  | 'pause'
+  | 'over'
+  | 'ending'
+  | 'clear';
 
 /** 遊びの外の、選ぶ画面 */
 export const MENUS: ReadonlySet<Screen> = new Set(['title', 'erase', 'stages', 'friends']);
@@ -19,6 +28,7 @@ type Word =
   | 'home'
   | 'again'
   | 'next'
+  | 'skip'
   | 'lost'
   | 'won';
 export type Action = Word | { stage: number } | { friend: FriendId };
@@ -51,6 +61,7 @@ const MOVES: Record<Screen, Partial<Record<Word, Screen>>> = {
   play: { pause: 'pause', lost: 'over', won: 'clear' },
   pause: { resume: 'play', home: 'stages' },
   over: { again: 'play', home: 'stages' },
+  ending: { skip: 'clear' },
   clear: { again: 'play', home: 'stages' },
 };
 
@@ -102,5 +113,7 @@ export function next(flow: Flow, action: Action, result?: Result): Flow {
   const screen = MOVES[flow.screen][action];
   if (!screen) return flow;
   const kept = flow.screen === 'play' && result ? bringBack(flow, action, result) : flow;
-  return { ...kept, screen };
+  // 最後のステージだけは、クリアの前に最後の場面を見せる
+  const last = action === 'won' && flow.stage === STAGE_COUNT;
+  return { ...kept, screen: last ? 'ending' : screen };
 }

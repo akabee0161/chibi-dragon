@@ -119,11 +119,13 @@ button svg {
   fill: currentColor;
 }
 
-[data-screen="play"] {
+[data-screen="play"],
+[data-screen="ending"] {
   pointer-events: none;
 }
 
-[data-screen="play"] button {
+[data-screen="play"] button,
+[data-screen="ending"] button {
   position: absolute;
   top: max(1.5cqw, env(safe-area-inset-top));
   right: 1.5cqw;
@@ -174,6 +176,21 @@ button svg {
   fill: #fff;
   stroke: var(--edge);
   stroke-width: 1.4;
+}
+
+/* 最後の場面の言葉。みんなの足もとに出す */
+.saying {
+  position: absolute;
+  bottom: 3.5%;
+  width: 100%;
+  margin: 0;
+  color: var(--gold);
+  font-size: 9.5cqw;
+  font-weight: 800;
+  text-align: center;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.2cqw var(--edge);
+  animation: appear 0.4s both;
 }
 
 @keyframes swipe {
