@@ -1,5 +1,6 @@
 /** 世界を作り、1 コマずつ進める。描画も音も知らない */
-import { FOES, HEIGHT, SHOOT_LINE, WIDTH, isShooter, moveBoss, pathSpot } from './foes';
+import { moveBoss } from './bosses';
+import { FOES, HEIGHT, SHOOT_LINE, WIDTH, isShooter, pathSpot } from './foes';
 import { firesOf, fruitsAfterClear, levelOf, lookOf } from './growth';
 import type { Carry, Drop, Foe, FoeId, GameEvent, Move, Path, Spawn, Stage, World } from './types';
 
@@ -164,7 +165,7 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
   foe.age += dt;
   if (!foe.path) {
     moveBoss(foe, world.dragon.x, dt, {
-      shoot: (turn) => shoot(world, foe, turn),
+      aim: (turn) => shoot(world, foe, turn),
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),
     });
     return;

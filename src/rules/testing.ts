@@ -7,6 +7,7 @@ const FRAME = 1 / 60;
 
 export const stageOf = (changes: Partial<Stage> = {}): Stage => ({
   number: 1,
+  scene: 'forest',
   front: [],
   eggAt: 999,
   back: [],

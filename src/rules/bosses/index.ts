@@ -1,0 +1,28 @@
+/** 中ボスとボスの一覧 */
+import type { BossId, Foe } from '../types';
+import { beetle } from './beetle';
+import { bigBee } from './big-bee';
+import { change } from './moves';
+import type { Boss, BossActs } from './types';
+
+export const BOSSES: Record<BossId, Boss> = {
+  'big-bee': bigBee,
+  beetle,
+};
+
+export const isBoss = (kind: Foe['kind']): kind is BossId => kind in BOSSES;
+
+const ENTER_SECONDS = 1.5;
+
+/** 中ボスとボスを dt 秒動かす。上から入ってくる所だけは、どのボスも同じ */
+export function moveBoss(foe: Foe, dragonX: number, dt: number, acts: BossActs): void {
+  if (!isBoss(foe.kind)) return;
+  const { homeY, move } = BOSSES[foe.kind];
+  foe.beat += dt;
+  if (foe.mode !== 'enter') {
+    move(foe, dragonX, dt, acts);
+    return;
+  }
+  foe.y = -foe.radius + (homeY + foe.radius) * Math.min(1, foe.beat / ENTER_SECONDS);
+  if (foe.beat >= ENTER_SECONDS) change(foe, 'move');
+}

@@ -65,6 +65,7 @@ const back = inOrder(
 
 export const FOREST: Stage = {
   number: 1,
+  scene: 'forest',
   front,
   eggAt: 18,
   back,

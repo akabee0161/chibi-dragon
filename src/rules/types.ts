@@ -1,25 +1,29 @@
-export type FoeId = 'bee' | 'bee-shooter' | 'big-bee' | 'beetle';
+export type RoadFoe = 'bee' | 'bee-shooter';
+export type BossId = 'big-bee' | 'beetle';
+export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right';
 export type FriendId = 'bird' | 'sheep' | 'squirrel';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
 export interface Spawn {
   at: number;
-  foe: 'bee' | 'bee-shooter';
+  foe: RoadFoe;
   x: number;
   path: Path;
   fruit?: true;
 }
 
 export interface Stage {
+  /** 背景 */
+  scene: 'forest' | 'cloud' | 'storm';
   number: number;
   front: Spawn[];
   eggAt: number;
   back: Spawn[];
   eggAgainAt: number;
   friend: FriendId;
-  mid: 'big-bee';
-  boss: 'beetle';
+  mid: BossId;
+  boss: BossId;
   frontSeconds: number;
   backSeconds: number;
 }
