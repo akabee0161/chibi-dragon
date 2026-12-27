@@ -7,20 +7,26 @@ export const HEIGHT = 426;
 export interface FoeKind {
   hp: number;
   radius: number;
+  /** 道筋を下りる速さ（/秒）。弧の道筋と、ボスでは使わない */
+  speed: number;
+  /** ゆれる道筋の、幅と周期 */
+  sway: { width: number; seconds: number };
 }
 
+const BEE = { hp: 2, radius: 10, speed: 70, sway: { width: 24, seconds: 2 } };
+const boss = (hp: number, radius: number): FoeKind => ({ ...BEE, hp, radius });
+
 export const FOES: Record<FoeId, FoeKind> = {
-  bee: { hp: 2, radius: 10 },
-  'bee-shooter': { hp: 2, radius: 10 },
-  'big-bee': { hp: 70, radius: 24 },
-  beetle: { hp: 185, radius: 30 },
+  bee: BEE,
+  'bee-shooter': BEE,
+  puff: { hp: 3, radius: 12, speed: 55, sway: { width: 40, seconds: 3 } },
+  'big-bee': boss(70, 24),
+  beetle: boss(185, 30),
+  'twin-puff': boss(60, 20),
+  whale: boss(380, 34),
 };
 
-/** はちの速さ（/秒） */
-const BEE_SPEED = 70;
-const START_Y = -20;
-const SWAY_WIDTH = 24;
-const SWAY_SECONDS = 2;
+export const START_Y = -20;
 /** 弧の始まりの高さと、横の端からの出っぱり */
 const SWOOP_TOP = 50;
 const SWOOP_OUT = 16;
@@ -29,11 +35,16 @@ const SWOOP_DOWN = HEIGHT + 30 - SWOOP_TOP;
 const SWOOP_SECONDS = 5.6;
 
 /** 道筋の上の、age 秒後の位置 */
-export function pathSpot(path: Path, homeX: number, age: number): { x: number; y: number } {
-  if (path === 'down') return { x: homeX, y: START_Y + BEE_SPEED * age };
+export function pathSpot(
+  path: Path,
+  homeX: number,
+  age: number,
+  { speed, sway }: FoeKind,
+): { x: number; y: number } {
+  if (path === 'down') return { x: homeX, y: START_Y + speed * age };
   if (path === 'sway') {
-    const turn = (Math.PI * 2 * age) / SWAY_SECONDS;
-    return { x: homeX + SWAY_WIDTH * Math.sin(turn), y: START_Y + BEE_SPEED * age };
+    const turn = (Math.PI * 2 * age) / sway.seconds;
+    return { x: homeX + sway.width * Math.sin(turn), y: START_Y + speed * age };
   }
   const turn = (Math.min(1, age / SWOOP_SECONDS) * Math.PI) / 2;
   const from = path === 'swoop-left' ? -SWOOP_OUT : WIDTH + SWOOP_OUT;

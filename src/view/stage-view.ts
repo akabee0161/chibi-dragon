@@ -91,7 +91,7 @@ export function createStageView(app: Application, art: Art): StageView {
     if (!foe) return;
     const big = foe.kind === 'beetle' || foe.kind === 'big-bee';
     sparks.push({
-      name: foe.kind,
+      name: foe.kind as ArtName, // 新しい敵の絵は、まだ無い
       life: big ? 0.9 : 0.35,
       age: 0,
       at: (part) => ({ x, y, scale: 1 - part, turn: part * Math.PI * (big ? 4 : 2) }),
@@ -125,7 +125,7 @@ export function createStageView(app: Application, art: Art): StageView {
     const warn = foe.pose === 'warn';
     const shake = warn ? (Math.floor(time * 20) % 2) * 3 - 1.5 : 0;
     const bright = warn && Math.floor(time * 10) % 2 === 0;
-    const texture = frame(foe.kind, warn ? 24 : 14);
+    const texture = frame(foe.kind as ArtName, warn ? 24 : 14);
     paint.put(texture, foe.x + shake, foe.y, bright ? { ...look, scale: 1.08 } : look);
   }
 

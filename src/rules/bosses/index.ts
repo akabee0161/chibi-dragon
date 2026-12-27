@@ -3,11 +3,15 @@ import type { BossId, Foe } from '../types';
 import { beetle } from './beetle';
 import { bigBee } from './big-bee';
 import { change } from './moves';
+import { twinPuff } from './twin-puff';
 import type { Boss, BossActs } from './types';
+import { whale } from './whale';
 
 export const BOSSES: Record<BossId, Boss> = {
   'big-bee': bigBee,
   beetle,
+  'twin-puff': twinPuff,
+  whale,
 };
 
 export const isBoss = (kind: Foe['kind']): kind is BossId => kind in BOSSES;

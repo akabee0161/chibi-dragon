@@ -1,9 +1,22 @@
 /** 世界を作り、1 コマずつ進める。描画も音も知らない */
-import { moveBoss } from './bosses';
-import { FOES, HEIGHT, SHOOT_LINE, WIDTH, isShooter, pathSpot } from './foes';
+import { BOSSES, moveBoss } from './bosses';
+import { appearCovers, coverAt, coversDone, moveCovers, takeOpened } from './covers';
+import { FOES, HEIGHT, SHOOT_LINE, START_Y, WIDTH, isShooter, pathSpot } from './foes';
 import { TEAM_SIZE, chase, fireFriends } from './friends';
 import { firesOf, fruitsAfterClear, levelOf, lookOf } from './growth';
-import type { Carry, Drop, Foe, FoeId, GameEvent, Move, Path, Spawn, Stage, World } from './types';
+import type {
+  Carry,
+  Cover,
+  Drop,
+  Foe,
+  FoeId,
+  GameEvent,
+  Move,
+  Path,
+  Spawn,
+  Stage,
+  World,
+} from './types';
 
 export const DRAGON_RADIUS = 5;
 export const HEARTS = 3;
@@ -50,9 +63,11 @@ export function createWorld(stage: Stage, carry: Carry, team = carry.friends): W
     fires: [],
     foeShots: [],
     foes: [],
+    covers: [],
     fruits: [],
     egg: null,
     nextSpawn: 0,
+    nextCover: 0,
     eggShownIn: null,
     beaten: null,
     bigFruit: null,
@@ -71,7 +86,7 @@ export function addFoe(
   fruit = false,
 ): Foe {
   const { hp, radius } = FOES[kind];
-  const spot = path ? pathSpot(path, x, age) : { x, y: -radius };
+  const spot = path ? pathSpot(path, x, age, FOES[kind]) : { x, y: -radius };
   const foe: Foe = {
     ...spot,
     id: world.nextId++,
@@ -94,20 +109,24 @@ export function addFoe(
   return foe;
 }
 
-/** 主人公へ向けて撃つ。turn は、ねらいからずらす角度（ラジアン） */
-function shoot(world: World, from: Drop, turn = 0): void {
-  const { dragon, phase } = world;
-  const most = phase === 'boss' ? FOE_SHOTS_OF_BOSS : FOE_SHOTS_ON_ROAD;
+/** angle の向き（右が 0、真下が 90°）へ撃つ。画面の弾が多ければ撃たない */
+function launch(world: World, { x, y }: Drop, angle: number, speed: number): void {
+  const most = world.phase === 'boss' ? FOE_SHOTS_OF_BOSS : FOE_SHOTS_ON_ROAD;
   if (world.foeShots.length >= most) return;
-  const angle = Math.atan2(dragon.y - from.y, dragon.x - from.x) + turn;
   world.foeShots.push({
-    x: from.x,
-    y: from.y,
-    vx: Math.cos(angle) * FOE_SHOT_SPEED,
-    vy: Math.sin(angle) * FOE_SHOT_SPEED,
+    x,
+    y,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
     radius: FOE_SHOT_RADIUS,
     power: 1,
   });
+}
+
+/** 主人公へ向けて撃つ。turn は、ねらいからずらす角度（ラジアン） */
+function shoot(world: World, from: Drop, turn = 0): void {
+  const { dragon } = world;
+  launch(world, from, Math.atan2(dragon.y - from.y, dragon.x - from.x) + turn, FOE_SHOT_SPEED);
 }
 
 /** 表のとおりに、敵とたまごを出す */
@@ -146,11 +165,13 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
   if (!foe.path) {
     moveBoss(foe, world.dragon.x, dt, {
       aim: (turn) => shoot(world, foe, turn),
+      spray: (angle, speed) => launch(world, foe, Math.PI / 2 - angle, speed),
+      count: (kind) => world.foes.filter((other) => other.kind === kind && other.hp > 0).length,
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),
     });
     return;
   }
-  Object.assign(foe, pathSpot(foe.path, foe.homeX, foe.age));
+  Object.assign(foe, pathSpot(foe.path, foe.homeX, foe.age, FOES[foe.kind]));
   if (isShooter(foe) && foe.shots === 0 && foe.y >= SHOOT_LINE) {
     foe.shots = 1;
     shoot(world, foe);
@@ -164,6 +185,7 @@ function advance(world: World, dt: number, events: GameEvent[]): void {
     shot.y += shot.vy * dt;
   }
   for (const foe of world.foes) moveFoe(world, foe, dt, events);
+  moveCovers(world, dt);
   for (const fruit of world.fruits) fruit.y += FRUIT_SPEED * dt;
   if (world.egg) world.egg.y += EGG_SPEED * dt;
 }
@@ -174,6 +196,12 @@ const seen = (thing: Drop) => inside(thing, 8);
 /** 火の玉が敵とたまごに当たる */
 function burn(world: World, events: GameEvent[]): void {
   world.fires = world.fires.filter((shot) => {
+    // 雲は、後ろの敵より先に弾を受け止める
+    const cover = coverAt(world, shot);
+    if (cover) {
+      cover.hp -= shot.power;
+      return false;
+    }
     const foe = world.foes.find(
       (f) => f.hp > 0 && seen(f) && near(shot, f, shot.radius + f.radius),
     );
@@ -206,6 +234,13 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
   if (foe.fruit) {
     world.fruits.push({ x: limit(foe.x, AREA.left, AREA.right), y: Math.max(0, foe.y) });
   }
+}
+
+/** 消えた雲から、中の物を出す */
+function open(world: World, { x, y, hides }: Cover, events: GameEvent[]): void {
+  events.push({ type: 'poof', x, y });
+  if (hides === 'fruit') world.fruits.push({ x, y });
+  else if (hides) addFoe(world, hides, x, 'down', (y - START_Y) / FOES[hides].speed);
 }
 
 function hatch(world: World, egg: Drop, events: GameEvent[]): void {
@@ -270,19 +305,20 @@ function tidy(world: World): void {
 function follow(world: World, events: GameEvent[]): void {
   const { stage, phase } = world;
   if (phase !== 'front' && phase !== 'mid' && phase !== 'back') return;
-  if (world.foes.length > 0) return;
+  if (world.foes.length > 0 || !coversDone(world)) return;
   if (phase !== 'mid') {
     const seconds = phase === 'front' ? stage.frontSeconds : stage.backSeconds;
     if (world.clock < seconds || world.nextSpawn < stage[phase].length) return;
   }
   world.clock = 0;
   world.nextSpawn = 0;
+  world.nextCover = 0;
   if (phase === 'mid') {
     world.phase = 'back';
     world.foeShots = [];
   } else if (phase === 'front') {
     world.phase = 'mid';
-    addFoe(world, stage.mid, WIDTH / 2, null);
+    for (const x of BOSSES[stage.mid].starts ?? [WIDTH / 2]) addFoe(world, stage.mid, x, null);
   } else {
     world.phase = 'boss';
     const { x, y } = addFoe(world, stage.boss, WIDTH / 2, null);
@@ -323,9 +359,11 @@ export function step(world: World, move: Move, dt: number): GameEvent[] {
   dragon.x = limit(dragon.x + move.dx, AREA.left, AREA.right);
   dragon.y = limit(dragon.y + move.dy, AREA.top, AREA.bottom);
   appear(world, events);
+  appearCovers(world);
   if (world.beaten === null) fire(world, dt);
   advance(world, dt, events);
   burn(world, events);
+  for (const cover of takeOpened(world)) open(world, cover, events);
   pick(world, events);
   getHurt(world, events);
   tidy(world);

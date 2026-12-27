@@ -1,5 +1,5 @@
-export type RoadFoe = 'bee' | 'bee-shooter';
-export type BossId = 'big-bee' | 'beetle';
+export type RoadFoe = 'bee' | 'bee-shooter' | 'puff';
+export type BossId = 'big-bee' | 'beetle' | 'twin-puff' | 'whale';
 export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right';
 export type FriendId = 'bird' | 'sheep' | 'squirrel';
@@ -13,6 +13,13 @@ export interface Spawn {
   fruit?: true;
 }
 
+/** 何秒に、どこに、雲が出るか。hides は中に隠れている物 */
+export interface CoverSpawn {
+  at: number;
+  x: number;
+  hides: 'puff' | 'bee' | 'fruit' | null;
+}
+
 export interface Stage {
   /** 背景 */
   scene: 'forest' | 'cloud' | 'storm';
@@ -21,6 +28,7 @@ export interface Stage {
   eggAt: number;
   back: Spawn[];
   eggAgainAt: number;
+  covers?: { front: CoverSpawn[]; back: CoverSpawn[] };
   friend: FriendId;
   mid: BossId;
   boss: BossId;
@@ -74,6 +82,12 @@ export interface Foe extends Drop {
   shots: number;
 }
 
+export interface Cover extends Drop {
+  id: number;
+  hp: number;
+  hides: CoverSpawn['hides'];
+}
+
 export interface World {
   stage: Stage;
   phase: 'front' | 'mid' | 'back' | 'boss' | 'won' | 'lost';
@@ -88,10 +102,12 @@ export interface World {
   fires: Shot[];
   foeShots: Shot[];
   foes: Foe[];
+  covers: Cover[];
   fruits: Drop[];
   egg: (Drop & { hp: number }) | null;
   /** 今の場面の表で、次に出す行 */
   nextSpawn: number;
+  nextCover: number;
   /** たまごを最後に出した場面 */
   eggShownIn: 'front' | 'back' | null;
   /** 最後のボスを倒してからの秒数。まだなら null */
@@ -107,6 +123,7 @@ export interface World {
 export interface GameEvent {
   type:
     | 'pop'
+    | 'poof'
     | 'fruit'
     | 'hurt'
     | 'egg'
