@@ -16,7 +16,7 @@ const SPREAD = 12;
 export const twinButterfly: Boss = {
   homeY: 85,
   starts: [70, WIDTH - 70],
-  move(foe, _dragonX, dt, acts) {
+  move(foe, _dragon, dt, acts) {
     const onLeft = foe.homeX < WIDTH / 2;
     drift(foe, onLeft ? LEFT : RIGHT, dt);
     if (foe.mode === 'warn') {

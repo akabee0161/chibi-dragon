@@ -17,7 +17,7 @@ const BACK_SECONDS = 1.5;
 
 export const beetle: Boss = {
   homeY: HOME_Y,
-  move(foe, dragonX, dt, acts) {
+  move(foe, dragon, dt, acts) {
     if (foe.mode === 'move') {
       drift(foe, AREA, dt);
       if (foe.beat >= (SHOOT_AT[foe.shots] ?? Number.POSITIVE_INFINITY)) {
@@ -27,7 +27,7 @@ export const beetle: Boss = {
       if (foe.beat < MOVE_SECONDS) return;
       change(foe, 'warn', 'warn');
       foe.homeX = foe.x;
-      foe.aimX = Math.max(foe.radius, Math.min(WIDTH - foe.radius, dragonX));
+      foe.aimX = Math.max(foe.radius, Math.min(WIDTH - foe.radius, dragon.x));
       acts.warn();
     } else if (foe.mode === 'warn') {
       // 斜めに下りると、赤い帯の外でも当たる。震えながら列の上へ寄ってから、真下へ下りる

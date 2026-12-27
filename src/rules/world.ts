@@ -14,6 +14,7 @@ import type {
   GameEvent,
   Move,
   Path,
+  Shot,
   Spawn,
   Stage,
   World,
@@ -103,6 +104,8 @@ export function addFoe(
     pose: 'normal',
     mode: path ? 'path' : 'enter',
     aimX: x,
+    aimY: 0,
+    crossed: 0,
     drift: 1,
     homeX: x,
     beat: 0,
@@ -114,7 +117,13 @@ export function addFoe(
 }
 
 /** angle の向き（右が 0、真下が 90°）へ撃つ。画面の弾が多ければ撃たない */
-function launch(world: World, { x, y }: Drop, angle: number, speed: number): void {
+function launch(
+  world: World,
+  { x, y }: Drop,
+  angle: number,
+  speed: number,
+  look?: Pick<Shot, 'feather'>,
+): void {
   const most = world.phase === 'boss' ? FOE_SHOTS_OF_BOSS : FOE_SHOTS_ON_ROAD;
   if (world.foeShots.length >= most) return;
   world.foeShots.push({
@@ -124,6 +133,7 @@ function launch(world: World, { x, y }: Drop, angle: number, speed: number): voi
     vy: Math.sin(angle) * speed,
     radius: FOE_SHOT_RADIUS,
     power: 1,
+    ...look,
   });
 }
 
@@ -167,10 +177,11 @@ function fire(world: World, dt: number): void {
 function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void {
   foe.age += dt;
   if (!foe.path) {
-    moveBoss(foe, world.dragon.x, dt, {
+    moveBoss(foe, world.dragon, dt, {
       aim: (turn) => shoot(world, foe, turn),
-      spray: (angle, speed) => launch(world, foe, Math.PI / 2 - angle, speed),
+      spray: (angle, speed) => launch(world, foe, Math.PI / 2 - angle, speed, { feather: true }),
       count: (kind) => world.foes.filter((other) => other.kind === kind && other.hp > 0).length,
+      quiet: () => world.foeShots.length === 0,
       call: (kind, x, path) => addFoe(world, kind, x, path),
       bolt: (x) => addBolt(world, x),
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),

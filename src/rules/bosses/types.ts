@@ -1,11 +1,11 @@
 /** 中ボスとボスの、動きの書き方 */
-import type { Foe, FoeId, Path, RoadFoe } from '../types';
+import type { Drop, Foe, FoeId, Path, RoadFoe } from '../types';
 
 /** ボスが世界に頼むこと */
 export interface BossActs {
   /** 主人公へ撃つ。turn はずらす角度（ラジアン） */
   aim(turn: number): void;
-  /** 決まった向きへ撃つ。真下が 0、右が正（ラジアン） */
+  /** 決まった向きへ羽を飛ばす。真下が 0、右が正（ラジアン） */
   spray(angle: number, speed: number): void;
   /** 道中の敵を呼ぶ */
   call(kind: RoadFoe, x: number, path: Path): void;
@@ -14,6 +14,8 @@ export interface BossActs {
   warn(): void;
   /** その種類の敵が、今何匹いるか */
   count(kind: FoeId): number;
+  /** 敵の弾が、画面に 1 つもないか */
+  quiet(): boolean;
 }
 
 export interface Boss {
@@ -22,5 +24,5 @@ export interface Boss {
   /** 出る所の x。2 つあれば 2 匹出る。決めなければ、まん中に 1 匹 */
   starts?: number[];
   /** 入り終わった後の動きを、dt 秒進める */
-  move(foe: Foe, dragonX: number, dt: number, acts: BossActs): void;
+  move(foe: Foe, dragon: Drop, dt: number, acts: BossActs): void;
 }

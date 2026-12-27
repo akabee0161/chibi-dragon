@@ -62,6 +62,8 @@ export interface Shot extends Drop {
   power: number;
   /** 撃った仲間。主人公の火の玉なら無い */
   from?: FriendId;
+  /** 敵が飛ばした羽。絵だけが違う */
+  feather?: true;
   /** 敵を追う弾が、消えるまでの秒数 */
   life?: number;
 }
@@ -77,9 +79,13 @@ export interface Foe extends Drop {
   fruit: boolean;
   pose: 'normal' | 'warn' | 'charge';
   /** 今の動き。path は道筋のとおり、ほかはボスの動き */
-  mode: 'path' | 'enter' | 'move' | 'warn' | 'charge' | 'back' | 'call';
+  mode: 'path' | 'enter' | 'move' | 'warn' | 'aside' | 'charge' | 'back' | 'call';
   /** 突進の列。合図を出したときの主人公の x */
   aimX: number;
+  /** 横切る帯。合図を出したときの主人公の y */
+  aimY: number;
+  /** 続けて横切った回数 */
+  crossed: number;
   /** 左右に動く向き。1 か -1 */
   drift: number;
   /** 出てきた所の x。弧の道筋では、下りていく先 */
@@ -88,7 +94,7 @@ export interface Foe extends Drop {
   beat: number;
   /** 今の動きで撃った回数 */
   shots: number;
-  /** 雲から出たばかりで、触れても当たらない残りの秒数 */
+  /** 触れても当たらない残りの秒数 */
   gentle: number;
 }
 

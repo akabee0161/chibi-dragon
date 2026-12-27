@@ -1,5 +1,5 @@
 /** 難しさを測るための、自動の遊び手。画面に見える物だけを、0.5 秒遅れて見る */
-import { HEIGHT, WIDTH } from './foes';
+import { AREA, HEIGHT, WIDTH } from './foes';
 import type { Carry, Drop, FriendId, Stage, World } from './types';
 import { DRAGON_RADIUS, createWorld, step } from './world';
 
@@ -32,6 +32,8 @@ const REMEMBER = 2;
 /** 突進とかみなりで、列のまん中から離れたい幅 */
 const BEETLE_LANE = 48;
 const BOLT_LANE = 34;
+/** ハクチョウが横切る帯のまん中から、上下に離れたい幅 */
+const SWAN_LANE = 48;
 /** 風に逆らいきれず、流される秒数の分 */
 const DRAG = 0.25;
 
@@ -59,6 +61,8 @@ interface Sight {
   egg: Drop | null;
   /** 危ない列。突進とかみなり。half は、よけたい幅の半分 */
   lanes: { x: number; half: number; wall?: true }[];
+  /** ハクチョウが横切る帯の、まん中の y */
+  band: number | null;
   /** まだ中の物が分からない雲 */
   covers: Drop[];
   /** 横へ流す風。合図の間も、吹いている間も見える */
@@ -80,7 +84,11 @@ function look(world: World): Sight {
   const charging = foes.find(
     (foe) => foe.kind === 'beetle' && (foe.pose !== 'normal' || foe.y > 150),
   );
+  const crossing = world.foes.find(
+    ({ kind, mode }) => kind === 'swan' && (mode === 'aside' || mode === 'charge'),
+  );
   return {
+    band: crossing?.aimY ?? null,
     threats: [
       ...foes.map(({ id, x, y, radius }) => ({ id, x, y, radius })),
       ...world.foeShots
@@ -184,6 +192,13 @@ function choose(world: World, aim: number, seen: Sight[], between: number): numb
   return best;
 }
 
+/** 行く高さ。横切る帯に入っているときだけ、近いほうの外へ出る */
+function height(y: number, band: number | null): number {
+  if (band === null || Math.abs(HOME_Y - band) >= SWAN_LANE) return HOME_Y;
+  const sides = [band - SWAN_LANE, band + SWAN_LANE].filter((to) => to < AREA.bottom);
+  return sides.sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0] ?? HOME_Y;
+}
+
 export function playBot(
   stage: Stage,
   carry: Carry,
@@ -197,6 +212,7 @@ export function playBot(
   const hitsIn = { front: 0, mid: 0, back: 0, boss: 0 };
   const result = { roadSeconds: 0, bossSeconds: 0, hits: 0, hitsIn, fruitsAtMid: 0 };
   let aim = world.dragon.x;
+  let aimY = HOME_Y;
   let miss = 0;
   let missWait = 0;
   let drag = 0;
@@ -211,13 +227,15 @@ export function playBot(
       }
       const seen = memory.slice(0, -late);
       aim = choose(world, aim, seen, THINK);
+      const band = seen.at(-1)?.band ?? null;
+      aimY = height(world.dragon.y, band) + (band === null ? 0 : miss);
       const wind = seen.at(-1)?.wind;
       drag = wind?.blowing ? wind.push * DRAG : 0;
     }
     const most = SPEED * FRAME;
     const toward = (value: number) => Math.max(-most, Math.min(most, value));
     const { dragon, phase } = world;
-    const move = { dx: toward(aim + miss + drag - dragon.x), dy: toward(HOME_Y - dragon.y) };
+    const move = { dx: toward(aim + miss + drag - dragon.x), dy: toward(aimY - dragon.y) };
     for (const { type } of step(world, move, FRAME)) {
       if (type !== 'hurt') continue;
       result.hits++;

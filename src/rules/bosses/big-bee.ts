@@ -8,7 +8,7 @@ const SPREAD = 20;
 
 export const bigBee: Boss = {
   homeY: 80,
-  move(foe, _dragonX, dt, acts) {
+  move(foe, _dragon, dt, acts) {
     drift(foe, AREA, dt);
     if (foe.mode === 'move' && foe.beat >= MOVE_SECONDS) {
       change(foe, 'warn', 'warn');

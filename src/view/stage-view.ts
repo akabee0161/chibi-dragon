@@ -2,6 +2,7 @@
 import type { Application } from 'pixi.js';
 import type { Flow } from '../flow';
 import { isBoss } from '../rules/bosses';
+import { SWAN_BAND, swanFacing } from '../rules/bosses/swan';
 import { HEIGHT, WIDTH } from '../rules/foes';
 import { SLOTS, friendSpot } from '../rules/friends';
 import { type Look, levelOf, lookOf } from '../rules/growth';
@@ -142,6 +143,12 @@ export function createStageView(app: Application, art: Art): StageView {
 
   function drawFoe(foe: Foe, seconds: number): void {
     const look = { tint: tintOf(foe, seconds) };
+    const facing = foe.kind === 'swan' ? swanFacing(foe) : 0;
+    if (facing !== 0) {
+      // 絵は左向き
+      paint.put(frame('swan-fly', 8), foe.x, foe.y, { ...look, flip: facing > 0 });
+      return;
+    }
     const warned = WARN_SPEED[foe.kind];
     if (warned) {
       // 絵の後ろの 2 コマが、合図の姿
@@ -158,11 +165,20 @@ export function createStageView(app: Application, art: Art): StageView {
     paint.put(texture, foe.x + shake, foe.y, bright ? { ...look, scale: 1.08 } : look);
   }
 
-  /** 突進が来る列を、薄い赤で光らせる */
-  function drawLane({ kind, pose, aimX }: Foe): void {
-    if (kind !== 'beetle' || pose === 'normal') return;
+  /** 突進が来る列と、横切る帯を、薄い赤で光らせる */
+  function drawLane({ kind, mode, pose, aimX, aimY }: Foe): void {
+    const across = kind === 'swan' && (mode === 'aside' || mode === 'charge');
+    if (!across && (kind !== 'beetle' || pose === 'normal')) return;
     const pulse = pose === 'warn' ? 0.22 + 0.12 * Math.sin(time * 18) : 0.2;
-    paint.box(aimX - LANE.half, 0, LANE.half * 2, HEIGHT, LANE.color, pulse);
+    if (!across) {
+      paint.box(aimX - LANE.half, 0, LANE.half * 2, HEIGHT, LANE.color, pulse);
+      return;
+    }
+    paint.box(0, aimY - SWAN_BAND, WIDTH, SWAN_BAND * 2, LANE.color, pulse + 0.1);
+    // 青い空では薄い赤が見えにくいので、上下の縁に線を引く
+    for (const y of [aimY - SWAN_BAND, aimY + SWAN_BAND - 2]) {
+      paint.box(0, y, WIDTH, 2, LANE.color, 0.8);
+    }
   }
 
   /** やられたときと、クリアしたとき。ボタンに隠れないよう、まん中へ大きく出る */
@@ -249,7 +265,10 @@ export function createStageView(app: Application, art: Art): StageView {
         paint.put(frame(`${id}-${view}`, FLAPS), x, y + Math.sin(time * 4 + slot * 2) * 1.5);
       }
       drawDragon(world);
-      for (const { x, y } of world.foeShots) paint.put(art['foe-shot'][0], x, y);
+      for (const { x, y, vx, vy, feather } of world.foeShots) {
+        if (!feather) paint.put(art['foe-shot'][0], x, y);
+        else paint.put(art['swan-feather'][0], x, y, { turn: Math.atan2(vy, vx) - Math.PI / 2 });
+      }
       drawWind(paint, art, world, time);
       drawSparks(seconds);
       drawHud(paint, art, world);

@@ -29,7 +29,7 @@ export const FOES: Record<FoeId, FoeKind> = {
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
   'twin-butterfly': boss(60, 20),
-  swan: boss(650, 34),
+  swan: boss(550, 34),
   'big-bat': boss(150, 24),
   'eagle-owl': boss(840, 34),
 };

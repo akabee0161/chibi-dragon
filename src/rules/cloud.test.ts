@@ -1,6 +1,7 @@
+import { SWAN_BAND } from './bosses/swan';
 import { count, run, shotAt, types, worldOf } from './testing';
 import type { BossId, CoverSpawn, Foe, Shot, Stage, World } from './types';
-import { addFoe } from './world';
+import { addFoe, step } from './world';
 
 const FRAME = 1 / 60;
 
@@ -209,21 +210,21 @@ describe('双子の大きなチョウ', () => {
 });
 
 describe('大きなハクチョウ', () => {
-  /** ふくらみ終わって潮を吹いた所まで進める */
-  function spout(world: World): { shots: Shot[]; warned: number } {
+  /** 合図が終わって、羽を飛ばした所まで進める */
+  function flutter(world: World): { shots: Shot[]; warned: number } {
     const [swan] = world.foes as [Foe];
-    while (swan.pose !== 'warn') run(world, FRAME);
+    for (let i = 0; swan.mode !== 'warn' && i < 30 / FRAME; i++) run(world, FRAME);
     world.foeShots = [];
     let warned = 0;
-    while (swan.pose === 'warn') {
+    while (swan.mode === 'warn' && warned < 30) {
       run(world, FRAME);
       warned += FRAME;
     }
     return { shots: [...world.foeShots], warned };
   }
 
-  it('ふくらんでから 0.8 秒以上後に、下へ扇の 8 発を吹く', () => {
-    const { shots, warned } = spout(meet('swan', 'boss'));
+  it('羽を上げてから 0.8 秒以上後に、下へ扇の 8 枚を飛ばす', () => {
+    const { shots, warned } = flutter(meet('swan', 'boss'));
     expect(warned).toBeGreaterThanOrEqual(0.8);
     const leans = shots.map(({ vx, vy }) => Math.round((Math.atan2(vx, vy) * 180) / Math.PI));
     expect(leans).toEqual([-63, -45, -27, -9, 9, 27, 45, 63]);
@@ -233,7 +234,7 @@ describe('大きなハクチョウ', () => {
   it('扇のどこにも、じっとしていて当たらない幅 20 以上のすき間が 3 か所以上ある', () => {
     const world = meet('swan', 'boss');
     for (let time = 0; time < 8; time++) {
-      const { shots } = spout(world);
+      const { shots } = flutter(world);
       const safe = (x: number) =>
         shots.every((shot) => {
           const cross = (x - shot.x) * shot.vy - (340 - shot.y) * shot.vx;
@@ -251,21 +252,21 @@ describe('大きなハクチョウ', () => {
     }
   });
 
-  it('弾は 12 発まで、速さは 106.5 以下。潮の 8 発は欠けない', () => {
+  it('弾は 12 発まで、速さは 106.5 以下。羽の 8 枚は欠けない', () => {
     const world = meet('swan', 'boss');
     const [swan] = world.foes as [Foe];
-    let was = swan.pose;
+    let was = swan.mode;
     let before = 0;
     run(world, 40, () => {
       expect(world.foeShots.length).toBeLessThanOrEqual(12);
       for (const { vx, vy } of world.foeShots) {
         expect(Math.hypot(vx, vy)).toBeLessThanOrEqual(106.5);
       }
-      if (was === 'warn' && swan.pose !== 'warn') {
+      if (was === 'warn' && swan.mode !== 'warn') {
         expect(world.foeShots.length - before).toBe(8);
       }
       before = world.foeShots.length;
-      was = swan.pose;
+      was = swan.mode;
     });
   });
 
@@ -277,5 +278,158 @@ describe('大きなハクチョウ', () => {
     expect(world.foeShots).toHaveLength(0);
     run(world, 4);
     expect(world.phase).toBe('won');
+  });
+});
+
+describe('ハクチョウの横切り', () => {
+  const swanOf = (world: World) => world.foes[0] as Foe;
+  const crossing = (world: World) => ['aside', 'charge'].includes(swanOf(world).mode);
+
+  /** ok の間だけ進める。終わらなければ失敗にする */
+  function during(world: World, ok: () => boolean, each?: () => void): void {
+    for (let i = 0; ok(); i++) {
+      if (i > 30 / FRAME) throw new Error(`30 秒たっても ${swanOf(world).mode} のまま`);
+      each?.();
+      run(world, FRAME);
+    }
+  }
+
+  /** 主人公を at に置いて、横切りの合図が出た所まで進める */
+  function call(x: number, y: number, hp = 550): World {
+    const world = meet('swan', 'boss');
+    swanOf(world).hp = hp;
+    Object.assign(world.dragon, { x, y });
+    during(world, () => swanOf(world).mode !== 'aside');
+    world.dragon.safe = 0;
+    return world;
+  }
+
+  it('1 秒の合図の後、主人公のいた高さをまっすぐ、反対の端まで横切る', () => {
+    const world = call(120, 300);
+    const swan = swanOf(world);
+    expect(swan.aimY).toBe(300);
+    world.dragon.y = 400;
+    let warned = 0;
+    during(
+      world,
+      () => swan.mode === 'aside',
+      () => {
+        warned += FRAME;
+      },
+    );
+    expect(warned).toBeGreaterThanOrEqual(0.99);
+    expect(warned).toBeLessThan(1.1);
+    const xs: number[] = [];
+    during(
+      world,
+      () => swan.mode === 'charge',
+      () => {
+        expect(swan.y).toBe(300);
+        xs.push(swan.x);
+      },
+    );
+    expect(Math.min(...xs)).toBeLessThan(12);
+    expect(Math.max(...xs)).toBeGreaterThan(228);
+    expect(world.dragon.hearts).toBe(3);
+  });
+
+  it('帯の中で動かなければ、横のどこにいても 1 回当たる', () => {
+    for (const x of [12, 120, 228]) {
+      const world = call(x, 300);
+      const events = run(world, 2.4);
+      expect(count(events, 'hurt'), `x ${x}`).toBe(1);
+    }
+  });
+
+  it('帯の外なら、合図から元の所へ戻るまで、画面のどこにいても当たらない', () => {
+    for (const aim of [40, 85, 225, 410]) {
+      for (const x of [12, 70, 120, 170, 228]) {
+        for (const gap of [-SWAN_BAND - 0.01, SWAN_BAND + 0.01]) {
+          const y = aim + gap;
+          if (y < 40 || y > 410) continue;
+          const world = call(x, aim, 200);
+          let next = y;
+          const events = run(world, 5, () => {
+            const swan = swanOf(world);
+            // 2 回目は高さをねらい直すので、そのつど帯のすぐ外へ出る
+            if (crossing(world) && Math.abs(next - swan.aimY) <= SWAN_BAND) {
+              const below = swan.aimY + SWAN_BAND + 0.01;
+              next = below <= 410 ? below : swan.aimY - SWAN_BAND - 0.01;
+            }
+            world.dragon.y = next;
+            if (!crossing(world) && swan.mode !== 'back') world.dragon.safe = 1;
+            else if (swan.mode !== 'back') world.dragon.safe = 0;
+          });
+          expect(count(events, 'hurt'), `ねらい ${aim} 横 ${x} 高さ ${y}`).toBe(0);
+        }
+      }
+    }
+  });
+
+  it('上下の端にいても、合図の間にゆっくり動いて帯の外へ出られる', () => {
+    for (const y of [40, 60, 385, 410]) {
+      const world = call(120, y);
+      const way = y < 225 ? 1 : -1;
+      // 指は 1 秒に 200 ほど動ける。0.5 秒気づくのが遅れても間に合う
+      const moved = (seconds: number, dy: number) => {
+        for (let i = 0; i < Math.round(seconds / FRAME); i++) {
+          expect(types(step(world, { dx: 0, dy: dy * FRAME }, FRAME))).not.toContain('hurt');
+        }
+      };
+      moved(0.5, 0);
+      moved(0.4, way * 200);
+      moved(1.8, 0);
+    }
+  });
+
+  it('横切りの合図から戻るまで、画面に敵の弾がない', () => {
+    const world = meet('swan', 'boss');
+    const swan = swanOf(world);
+    let times = 0;
+    let was = swan.mode;
+    run(world, 45, () => {
+      if (was !== 'aside' && swan.mode === 'aside') times++;
+      if (crossing(world) || swan.mode === 'back') expect(world.foeShots).toHaveLength(0);
+      was = swan.mode;
+    });
+    expect(times).toBeGreaterThanOrEqual(3);
+  });
+
+  it('体力が半分を切ると、ねらい直して、折り返しでもう 1 回横切る', () => {
+    const crossings = (hp: number) => {
+      const world = call(120, 300, hp);
+      const swan = swanOf(world);
+      const found: { way: number; aim: number }[] = [];
+      let was = '';
+      during(
+        world,
+        () => swan.mode !== 'back',
+        () => {
+          if (swan.mode === 'charge' && was !== 'charge') {
+            found.push({ way: swan.drift, aim: swan.aimY });
+            world.dragon.safe = 9999;
+            world.dragon.y = 200;
+          }
+          was = swan.mode;
+        },
+      );
+      return found;
+    };
+    expect(crossings(550)).toHaveLength(1);
+    const [first, second, ...more] = crossings(200);
+    expect(more).toHaveLength(0);
+    expect(second?.way).toBe(-(first?.way ?? 0));
+    expect([first?.aim, second?.aim]).toEqual([300, 200]);
+  });
+
+  it('画面から見えなくなっているのは、続けて 0.7 秒まで', () => {
+    const world = meet('swan', 'boss');
+    swanOf(world).hp = 200;
+    let away = 0;
+    run(world, 45, () => {
+      const { x } = swanOf(world);
+      away = x < -44 || x > 284 ? away + FRAME : 0;
+      expect(away).toBeLessThanOrEqual(0.7);
+    });
   });
 });

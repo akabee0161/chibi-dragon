@@ -11,7 +11,7 @@ const CALL_AREA = { left: 72, right: 168 };
 
 export const bigBat: Boss = {
   homeY: 80,
-  move(foe, _dragonX, dt, acts) {
+  move(foe, _dragon, dt, acts) {
     drift(foe, AREA, dt);
     if (foe.mode === 'move' && foe.beat >= MOVE_SECONDS) {
       change(foe, 'warn', 'warn');

@@ -230,6 +230,16 @@ def swan_fly():
     return frames
 
 
+def swan_feather():
+    """ハクチョウが飛ばす羽。敵の弾なので、濃い紫に白い縁。先が下。12×18"""
+    l = L(12, 18)
+    l.poly([(6, 18), (1.4, 13), (0, 8), (1.6, 3), (6, 0), (10.4, 3), (12, 8), (10.6, 13)], "w")
+    l.poly([(6, 16.4), (2.5, 12.4), (1.2, 8), (2.6, 3.8), (6, 1.4), (9.4, 3.8), (10.8, 8), (9.5, 12.4)], "u")
+    l.line((6, 4), (6, 15), 1, "V")
+    l.line((6, 9.5), (3.4, 7), 0.9, "V", True)
+    return [img(l.low(False))]
+
+
 def cloud_far():
     """明るい空と、うすい雲。撃てる雲より暗くし、縁を付けない"""
     rnd = random.Random(21)
@@ -265,6 +275,7 @@ CLOUD = {
     "cover": cover,
     "swan": swan,
     "swan-fly": swan_fly,
+    "swan-feather": swan_feather,
     "cloud-far": cloud_far,
     "cloud-near": cloud_near,
 }

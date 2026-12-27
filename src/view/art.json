@@ -233,6 +233,12 @@
     "h": 72,
     "frames": 2
   },
+  "swan-feather": {
+    "file": "swan-feather.png",
+    "w": 12,
+    "h": 18,
+    "frames": 1
+  },
   "cloud-far": {
     "file": "cloud-far.png",
     "w": 240,

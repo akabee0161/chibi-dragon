@@ -44,6 +44,7 @@ const WANTED: Record<string, [number, number, number]> = {
   cover: [48, 36, 2],
   swan: [96, 72, 4],
   'swan-fly': [96, 72, 2],
+  'swan-feather': [12, 18, 1],
   bat: [26, 20, 2],
   'big-bat': [64, 48, 4],
   'eagle-owl': [88, 80, 4],

@@ -13,7 +13,7 @@ const STRIKE_SECONDS = 0.4;
 
 export const eagleOwl: Boss = {
   homeY: 90,
-  move(foe, dragonX, dt, acts) {
+  move(foe, dragon, dt, acts) {
     if (foe.mode === 'warn') {
       if (foe.beat >= WARN_SECONDS + STRIKE_SECONDS) change(foe, 'move');
       return;
@@ -25,7 +25,7 @@ export const eagleOwl: Boss = {
     }
     if (foe.beat < MOVE_SECONDS) return;
     change(foe, 'warn', 'warn');
-    for (const x of columnsFor(dragonX, foe.hp < foe.maxHp / 2 ? 3 : 2)) acts.bolt(x);
+    for (const x of columnsFor(dragon.x, foe.hp < foe.maxHp / 2 ? 3 : 2)) acts.bolt(x);
     acts.warn();
   },
 };

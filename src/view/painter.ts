@@ -5,6 +5,8 @@ export interface Look {
   alpha?: number;
   scale?: number;
   turn?: number;
+  /** 左右を裏返す */
+  flip?: boolean;
   tint?: number;
 }
 
@@ -39,12 +41,12 @@ export function createPainter(): Painter {
     begin() {
       used = 0;
     },
-    put(texture, x, y, { alpha = 1, scale = 1, turn = 0, tint = 0xffffff } = {}) {
+    put(texture, x, y, { alpha = 1, scale = 1, turn = 0, flip = false, tint = 0xffffff } = {}) {
       if (!texture) return;
       const sprite = take();
       sprite.texture = texture;
       sprite.anchor.set(0.5);
-      sprite.scale.set(scale);
+      sprite.scale.set(flip ? -scale : scale, scale);
       sprite.rotation = turn;
       sprite.tint = tint;
       sprite.alpha = alpha;

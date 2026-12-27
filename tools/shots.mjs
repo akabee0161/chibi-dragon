@@ -196,11 +196,27 @@ async function cloudTour(page, shoot, complain) {
   await watch(page, 4);
   await shoot('back');
   await skipTo(page, 'boss');
-  await until(page, complain, 'boss', "world.foes[0]?.pose === 'warn'");
+  await until(page, complain, 'boss', "world.foes[0]?.mode === 'warn'");
   await advance(page, 0.6);
   await shoot('warn');
   await advance(page, 1.8);
-  await shoot('spout');
+  await shoot('feathers');
+  const swanIs = (test) =>
+    until(page, complain, 'boss', `(({ mode, beat, drift }) => ${test})(world.foes[0])`);
+  await page.evaluate(() => {
+    window.game.world().foes[0].hp = 200;
+  });
+  await swanIs("mode === 'aside' && beat < 0.3");
+  await shoot('leave');
+  await swanIs("mode === 'aside' && beat > 0.8");
+  await shoot('peek');
+  await swanIs("mode === 'charge' && beat > 0.4");
+  await shoot('cross');
+  await swanIs("mode === 'aside' && beat > 0.8");
+  await swanIs("mode === 'charge' && beat > 0.4");
+  await shoot('crossBack');
+  await swanIs("mode === 'back' && beat > 0.3");
+  await shoot('back2');
   await finish(page);
   await shoot('clear');
   await press(page, 'つぎへ');
