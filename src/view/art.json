@@ -83,8 +83,14 @@
     "h": 28,
     "frames": 2
   },
-  "bird": {
-    "file": "bird.png",
+  "bird-back": {
+    "file": "bird-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "bird-front": {
+    "file": "bird-front.png",
     "w": 24,
     "h": 24,
     "frames": 2

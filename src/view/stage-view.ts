@@ -143,7 +143,7 @@ export function createStageView(app: Application, art: Art): StageView {
     const scale = 1 + part;
     if (carry.friends.includes('bird')) {
       const spot = { x: x - 26 - 30 * part, y: y + 10 + 20 * part };
-      paint.put(frame('bird', FLAPS), spot.x, spot.y, { scale });
+      paint.put(frame('bird-front', FLAPS), spot.x, spot.y, { scale });
     }
     if (phase === 'won') {
       const bounce = Math.abs(Math.sin(time * 5)) * 12;
@@ -208,7 +208,9 @@ export function createStageView(app: Application, art: Art): StageView {
       for (const foe of world.foes) drawFoe(foe, seconds);
       if (!over && world.carry.friends.includes('bird')) {
         const { x, y } = friendSpot(world);
-        paint.put(frame('bird', FLAPS), x, y + Math.sin(time * 4) * 1.5);
+        // 主人公と同じく、飛ぶ間はうしろ姿、育つ瞬間は正面
+        const view = world.freeze > 0 ? 'bird-front' : 'bird-back';
+        paint.put(frame(view, FLAPS), x, y + Math.sin(time * 4) * 1.5);
       }
       drawDragon(world);
       for (const { x, y } of world.foeShots) paint.put(art['foe-shot'][0], x, y);
@@ -224,7 +226,9 @@ export function createStageView(app: Application, art: Art): StageView {
       const look = lookOf(levelOf(carry.fruits));
       const y = 222 + Math.sin(time * 2.5) * 5;
       paint.put(frame(`dragon-front-${look}`, FLAPS), WIDTH / 2, y, { scale: look === 3 ? 2 : 3 });
-      if (carry.friends.includes('bird')) paint.put(frame('bird', FLAPS), 48, y + 34, { scale: 2 });
+      if (carry.friends.includes('bird')) {
+        paint.put(frame('bird-front', FLAPS), 48, y + 34, { scale: 2 });
+      }
       paint.end();
     },
     react(events) {

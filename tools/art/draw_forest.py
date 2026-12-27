@@ -223,8 +223,8 @@ def egg():
     return frames
 
 
-def bird():
-    """仲間のことり。主人公と同じ上向きの、うしろ姿。24×24"""
+def bird(view):
+    """仲間のことり。view は back（うしろ姿。目は見えず、くちばしの先が上に出る）か front（正面）。24×24"""
     frames = []
     for f in range(2):
         W = H = 24
@@ -247,11 +247,17 @@ def bird():
         l.ell(12, 12, 5.4, 6.8, "s")
         l.ell(12, 8.3, 5.2, 4.6, "s")
         l.ell(10, 7, 2, 1.7, "S")
-        l.ell(10.2, 13.5, 1.5, 2.8, "S")
+        if view == "front":
+            l.ell(10.2, 13.5, 1.5, 2.8, "S")
         over(out, l.low())
-        for x, y in ((8, 7), (8, 8)):
-            out[y][x] = out[y][W - 1 - x] = "k"
-        out[9][11] = out[9][12] = out[10][11] = out[10][12] = "g"
+        if view == "front":
+            for x, y in ((8, 7), (8, 8)):
+                out[y][x] = out[y][W - 1 - x] = "k"
+            out[9][11] = out[9][12] = out[10][11] = out[10][12] = "g"
+        else:
+            # 首の後ろの筋と、背中の羽の重なり
+            for x, y in ((9, 11), (10, 12), (11, 13), (9, 14), (10, 15), (11, 16)):
+                out[y][x] = out[y][W - 1 - x] = "t"
         frames.append(img(out))
     return frames
 
@@ -452,7 +458,8 @@ FOREST = {
     "big-bee": big_bee,
     "beetle": beetle,
     "egg": egg,
-    "bird": bird,
+    "bird-back": lambda: bird("back"),
+    "bird-front": lambda: bird("front"),
     "fruit": lambda: fruit(14),
     "big-fruit": lambda: fruit(28),
     "fire-1": lambda: fire(8, 10),
