@@ -1,7 +1,7 @@
-export type RoadFoe = 'bee' | 'bee-shooter' | 'puff';
-export type BossId = 'big-bee' | 'beetle' | 'twin-puff' | 'whale';
+export type RoadFoe = 'bee' | 'bee-shooter' | 'puff' | 'bat';
+export type BossId = 'big-bee' | 'beetle' | 'twin-puff' | 'whale' | 'big-bat' | 'thunder-king';
 export type FoeId = RoadFoe | BossId;
-export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right';
+export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
 export type FriendId = 'bird' | 'sheep' | 'squirrel';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
@@ -20,6 +20,13 @@ export interface CoverSpawn {
   hides: 'puff' | 'bee' | 'fruit' | null;
 }
 
+/** 風。at に吹き始める。合図はその 1 秒前から。push は 1 秒に流す幅で、右が正 */
+export interface Gust {
+  at: number;
+  seconds: number;
+  push: number;
+}
+
 export interface Stage {
   /** 背景 */
   scene: 'forest' | 'cloud' | 'storm';
@@ -29,6 +36,7 @@ export interface Stage {
   back: Spawn[];
   eggAgainAt: number;
   covers?: { front: CoverSpawn[]; back: CoverSpawn[] };
+  winds?: { front: Gust[]; back: Gust[] };
   friend: FriendId;
   mid: BossId;
   boss: BossId;
@@ -69,7 +77,7 @@ export interface Foe extends Drop {
   fruit: boolean;
   pose: 'normal' | 'warn' | 'charge';
   /** 今の動き。path は道筋のとおり、ほかはボスの動き */
-  mode: 'path' | 'enter' | 'move' | 'warn' | 'charge' | 'back';
+  mode: 'path' | 'enter' | 'move' | 'warn' | 'charge' | 'back' | 'call';
   /** 突進の列。合図を出したときの主人公の x */
   aimX: number;
   /** 左右に動く向き。1 か -1 */
@@ -103,11 +111,16 @@ export interface World {
   foeShots: Shot[];
   foes: Foe[];
   covers: Cover[];
+  /** 吹いている風。warn が残っている間は合図だけ */
+  wind: { push: number; warn: number; left: number } | null;
+  /** かみなりの列。warn が 0 になると落ち、left の間続く */
+  bolts: { x: number; warn: number; left: number }[];
   fruits: Drop[];
   egg: (Drop & { hp: number }) | null;
   /** 今の場面の表で、次に出す行 */
   nextSpawn: number;
   nextCover: number;
+  nextGust: number;
   /** たまごを最後に出した場面 */
   eggShownIn: 'front' | 'back' | null;
   /** 最後のボスを倒してからの秒数。まだなら null */
@@ -128,6 +141,8 @@ export interface GameEvent {
     | 'hurt'
     | 'egg'
     | 'warn'
+    | 'wind'
+    | 'thunder'
     | 'stronger'
     | 'grow'
     | 'friend'

@@ -3,6 +3,11 @@ import type { Foe, FoeId, Path } from './types';
 
 export const WIDTH = 240;
 export const HEIGHT = 426;
+/** 主人公が動ける所 */
+export const AREA = { left: 12, right: 228, top: 40, bottom: 410 };
+
+export const limit = (value: number, low: number, high: number) =>
+  Math.max(low, Math.min(high, value));
 
 export interface FoeKind {
   hp: number;
@@ -20,13 +25,18 @@ export const FOES: Record<FoeId, FoeKind> = {
   bee: BEE,
   'bee-shooter': BEE,
   puff: { hp: 3, radius: 12, speed: 55, sway: { width: 40, seconds: 3 } },
+  bat: { ...BEE, hp: 3, speed: 90 },
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
   'twin-puff': boss(60, 20),
   whale: boss(380, 34),
+  'big-bat': boss(150, 24),
+  'thunder-king': boss(520, 34),
 };
 
 export const START_Y = -20;
+/** くねる道筋の、幅と、1 回くねる間に下りる高さ */
+const SNAKE = { width: 60, height: 220 };
 /** 弧の始まりの高さと、横の端からの出っぱり */
 const SWOOP_TOP = 50;
 const SWOOP_OUT = 16;
@@ -42,6 +52,10 @@ export function pathSpot(
   { speed, sway }: FoeKind,
 ): { x: number; y: number } {
   if (path === 'down') return { x: homeX, y: START_Y + speed * age };
+  if (path === 'snake') {
+    const y = START_Y + speed * age;
+    return { x: homeX + SNAKE.width * Math.sin((Math.PI * 2 * y) / SNAKE.height), y };
+  }
   if (path === 'sway') {
     const turn = (Math.PI * 2 * age) / sway.seconds;
     return { x: homeX + sway.width * Math.sin(turn), y: START_Y + speed * age };

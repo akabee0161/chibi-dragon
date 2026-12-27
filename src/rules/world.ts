@@ -1,7 +1,8 @@
 /** 世界を作り、1 コマずつ進める。描画も音も知らない */
+import { addBolt, boltTouches, moveBolts } from './bolts';
 import { BOSSES, moveBoss } from './bosses';
 import { appearCovers, coverAt, coversDone, moveCovers, takeOpened } from './covers';
-import { FOES, HEIGHT, SHOOT_LINE, START_Y, WIDTH, isShooter, pathSpot } from './foes';
+import { AREA, FOES, HEIGHT, SHOOT_LINE, START_Y, WIDTH, isShooter, limit, pathSpot } from './foes';
 import { TEAM_SIZE, chase, fireFriends } from './friends';
 import { firesOf, fruitsAfterClear, levelOf, lookOf } from './growth';
 import type {
@@ -17,12 +18,12 @@ import type {
   Stage,
   World,
 } from './types';
+import { blow } from './wind';
 
 export const DRAGON_RADIUS = 5;
 export const HEARTS = 3;
 export const SAFE_SECONDS = 2;
 export const GROW_SECONDS = 0.8;
-const AREA = { left: 12, right: 228, top: 40, bottom: 410 };
 
 const FIRE_EVERY = 0.2;
 const FIRE_SPEED = 260;
@@ -47,7 +48,6 @@ const FOE_SHOTS_OF_BOSS = 12;
 export const BIG_FRUIT_SECONDS = 1.5;
 export const WIN_SECONDS = 3;
 
-const limit = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const near = (a: Drop, b: Drop, reach: number) => Math.hypot(a.x - b.x, a.y - b.y) <= reach;
 
 /** team は連れて行く仲間。決めなければ、先に助けた 2 匹 */
@@ -64,10 +64,13 @@ export function createWorld(stage: Stage, carry: Carry, team = carry.friends): W
     foeShots: [],
     foes: [],
     covers: [],
+    wind: null,
+    bolts: [],
     fruits: [],
     egg: null,
     nextSpawn: 0,
     nextCover: 0,
+    nextGust: 0,
     eggShownIn: null,
     beaten: null,
     bigFruit: null,
@@ -167,6 +170,8 @@ function moveFoe(world: World, foe: Foe, dt: number, events: GameEvent[]): void 
       aim: (turn) => shoot(world, foe, turn),
       spray: (angle, speed) => launch(world, foe, Math.PI / 2 - angle, speed),
       count: (kind) => world.foes.filter((other) => other.kind === kind && other.hp > 0).length,
+      call: (kind, x, path) => addFoe(world, kind, x, path),
+      bolt: (x) => addBolt(world, x),
       warn: () => events.push({ type: 'warn', x: foe.x, y: foe.y }),
     });
     return;
@@ -188,6 +193,7 @@ function advance(world: World, dt: number, events: GameEvent[]): void {
   moveCovers(world, dt);
   for (const fruit of world.fruits) fruit.y += FRUIT_SPEED * dt;
   if (world.egg) world.egg.y += EGG_SPEED * dt;
+  moveBolts(world, dt, events);
 }
 
 /** 体が画面に入り始めるまでは、火の玉を当てない。見ないうちに倒れるのを防ぐ */
@@ -225,6 +231,7 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
   events.push({ type: 'pop', x: foe.x, y: foe.y });
   if (foe.kind === world.stage.boss) {
     world.beaten = 0;
+    world.bolts = [];
     world.foeShots = [];
     const { fruits } = world.carry;
     if (fruitsAfterClear(fruits, world.stage.number) > fruits) {
@@ -280,7 +287,8 @@ function getHurt(world: World, events: GameEvent[]): void {
   const touches = (thing: Drop & { radius: number }) =>
     near(thing, dragon, thing.radius + DRAGON_RADIUS);
   const shot = world.foeShots.find(touches);
-  if (!shot && !world.foes.some(touches)) return;
+  const struck = boltTouches(world, dragon.x, DRAGON_RADIUS);
+  if (!shot && !struck && !world.foes.some(touches)) return;
   world.foeShots = world.foeShots.filter((other) => other !== shot);
   dragon.hearts -= 1;
   dragon.safe = SAFE_SECONDS;
@@ -313,6 +321,8 @@ function follow(world: World, events: GameEvent[]): void {
   world.clock = 0;
   world.nextSpawn = 0;
   world.nextCover = 0;
+  world.nextGust = 0;
+  world.wind = null;
   if (phase === 'mid') {
     world.phase = 'back';
     world.foeShots = [];
@@ -358,6 +368,7 @@ export function step(world: World, move: Move, dt: number): GameEvent[] {
   dragon.safe = Math.max(0, dragon.safe - dt);
   dragon.x = limit(dragon.x + move.dx, AREA.left, AREA.right);
   dragon.y = limit(dragon.y + move.dy, AREA.top, AREA.bottom);
+  blow(world, dt, events);
   appear(world, events);
   appearCovers(world);
   if (world.beaten === null) fire(world, dt);

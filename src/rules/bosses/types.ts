@@ -1,5 +1,5 @@
 /** 中ボスとボスの、動きの書き方 */
-import type { Foe, FoeId } from '../types';
+import type { Foe, FoeId, Path, RoadFoe } from '../types';
 
 /** ボスが世界に頼むこと */
 export interface BossActs {
@@ -7,6 +7,10 @@ export interface BossActs {
   aim(turn: number): void;
   /** 決まった向きへ撃つ。真下が 0、右が正（ラジアン） */
   spray(angle: number, speed: number): void;
+  /** 道中の敵を呼ぶ */
+  call(kind: RoadFoe, x: number, path: Path): void;
+  /** x の列に、かみなりを落とす */
+  bolt(x: number): void;
   warn(): void;
   /** その種類の敵が、今何匹いるか */
   count(kind: FoeId): number;
