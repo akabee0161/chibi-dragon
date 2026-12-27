@@ -1,25 +1,6 @@
 /** ステージ 1: 森。操作に慣れる。はちだけが出る */
-import type { Path, Spawn, Stage } from '../rules/types';
-
-interface Look {
-  path?: Path;
-  /** この番目の敵が木の実を落とす */
-  fruit?: number[];
-  /** この番目の敵が弾を撃つ */
-  shooter?: number[];
-}
-
-/** 1 つの隊列。xs の順に、every 秒ずつ遅らせて出す */
-const wave = (at: number, every: number, xs: number[], look: Look = {}): Spawn[] =>
-  xs.map((x, i) => ({
-    at: Math.round((at + every * i) * 100) / 100,
-    foe: look.shooter?.includes(i) ? 'bee-shooter' : 'bee',
-    x,
-    path: look.path ?? 'down',
-    ...(look.fruit?.includes(i) ? { fruit: true as const } : {}),
-  }));
-
-const inOrder = (...waves: Spawn[][]) => waves.flat().sort((a, b) => a.at - b.at);
+import type { Stage } from '../rules/types';
+import { inOrder, wave } from './wave';
 
 const front = inOrder(
   // 1 匹ずつ

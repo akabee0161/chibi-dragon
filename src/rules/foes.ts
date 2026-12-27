@@ -29,9 +29,9 @@ export const FOES: Record<FoeId, FoeKind> = {
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
   'twin-puff': boss(60, 20),
-  whale: boss(380, 34),
+  whale: boss(650, 34),
   'big-bat': boss(150, 24),
-  'thunder-king': boss(520, 34),
+  'thunder-king': boss(840, 34),
 };
 
 export const START_Y = -20;

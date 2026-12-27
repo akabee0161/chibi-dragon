@@ -48,7 +48,7 @@ const FOE_SHOTS_OF_BOSS = 12;
 export const BIG_FRUIT_SECONDS = 1.5;
 export const WIN_SECONDS = 3;
 
-const near = (a: Drop, b: Drop, reach: number) => Math.hypot(a.x - b.x, a.y - b.y) <= reach;
+const near = (a: Drop, b: Drop, reach: number) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= reach ** 2;
 
 /** team は連れて行く仲間。決めなければ、先に助けた 2 匹 */
 export function createWorld(stage: Stage, carry: Carry, team = carry.friends): World {

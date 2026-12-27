@@ -1,6 +1,6 @@
 /** 難しさを測るための、自動の遊び手。画面に見える物だけを、0.5 秒遅れて見る */
 import { HEIGHT, WIDTH } from './foes';
-import type { Carry, Drop, Stage, World } from './types';
+import type { Carry, Drop, FriendId, Stage, World } from './types';
 import { DRAGON_RADIUS, createWorld, step } from './world';
 
 export interface BotResult {
@@ -29,6 +29,11 @@ const AHEAD = 1.2;
 const HOME_Y = 340;
 /** 見た物を覚えている秒数 */
 const REMEMBER = 2;
+/** 突進とかみなりで、列のまん中から離れたい幅 */
+const BEETLE_LANE = 48;
+const BOLT_LANE = 34;
+/** 風に逆らいきれず、流される秒数の分 */
+const DRAG = 0.25;
 
 /** 種から作る乱数（mulberry32） */
 export function seeded(seed: number): () => number {
@@ -52,8 +57,12 @@ interface Sight {
   foes: (Drop & { id: number })[];
   fruits: Drop[];
   egg: Drop | null;
-  /** 突進が来る列 */
-  lane: number | null;
+  /** 危ない列。突進とかみなり。half は、よけたい幅の半分 */
+  lanes: { x: number; half: number; wall?: true }[];
+  /** まだ中の物が分からない雲 */
+  covers: Drop[];
+  /** 横へ流す風。合図の間も、吹いている間も見える */
+  wind: { push: number; blowing: boolean } | null;
 }
 
 const visible = ({ x, y }: Drop) => x > -10 && x < WIDTH + 10 && y > -10 && y < HEIGHT + 10;
@@ -81,7 +90,12 @@ function look(world: World): Sight {
     foes: foes.map(({ id, x, y }) => ({ id, x, y })),
     fruits: world.fruits.map(({ x, y }) => ({ x, y })),
     egg: world.egg && visible(world.egg) ? { x: world.egg.x, y: world.egg.y } : null,
-    lane: charging ? charging.aimX : null,
+    lanes: [
+      ...(charging ? [{ x: charging.aimX, half: BEETLE_LANE }] : []),
+      ...world.bolts.map(({ x }) => ({ x, half: BOLT_LANE, wall: true as const })),
+    ],
+    covers: world.covers.filter(visible).map(({ x, y }) => ({ x, y })),
+    wind: world.wind && { push: world.wind.push, blowing: world.wind.warn === 0 },
   };
 }
 
@@ -94,17 +108,22 @@ function swing(id: number, memory: Sight[]): { min: number; max: number } | null
 }
 
 /** 今の所から列 x へ動くときの危なさ。前の見え方との差から、動く向きを読む */
-function danger(x: number, dragon: Drop, paths: Track[], lane: number | null): number {
-  let sum = lane !== null && Math.abs(lane - x) < 48 ? 60 : 0;
+function danger(x: number, dragon: Drop, paths: Track[], lanes: Sight['lanes']): number {
+  let sum = 0;
+  for (const lane of lanes) {
+    if (Math.abs(lane.x - x) < lane.half) sum += 60;
+    // かみなりの列は、横切らない
+    if (lane.wall && (lane.x - x) * (lane.x - dragon.x) < 0) sum += 40;
+  }
   for (const { threat, vx, vy, width } of paths) {
-    let closest = 999;
+    let closest = 999 ** 2;
     for (let t = DELAY; t <= DELAY + AHEAD; t += 0.15) {
       const most = SPEED * (t - DELAY);
       const at = dragon.x + Math.max(-most, Math.min(most, x - dragon.x));
       const there = width ? Math.max(width.min, Math.min(width.max, at)) : threat.x + vx * t;
-      closest = Math.min(closest, Math.hypot(there - at, threat.y + vy * t - dragon.y));
+      closest = Math.min(closest, (there - at) ** 2 + (threat.y + vy * t - dragon.y) ** 2);
     }
-    const gap = closest - threat.radius - DRAGON_RADIUS;
+    const gap = Math.sqrt(closest) - threat.radius - DRAGON_RADIUS;
     if (gap < 14) sum += 30 + (14 - gap);
   }
   return sum;
@@ -123,12 +142,18 @@ function wish(dragon: Drop, sight: Sight, before: Sight, between: number): numbe
   const reachable = sight.fruits
     .filter((fruit) => fruit.y < dragon.y + 10)
     .sort((a, b) => b.y - a.y)[0];
-  if (reachable) return reachable.x;
+  // 風で流れる木の実は、流れる先へ取りに行く
+  if (reachable) return reachable.x + (sight.wind?.blowing ? sight.wind.push * DELAY : 0);
   if (sight.egg) return sight.egg.x;
   const above = sight.foes
     .filter((foe) => foe.y < dragon.y - 40)
     .sort((a, b) => Math.abs(a.x - dragon.x) - Math.abs(b.x - dragon.x))[0];
-  if (!above) return WIDTH / 2;
+  if (!above) {
+    const cloud = sight.covers
+      .filter(({ y }) => y < dragon.y - 40)
+      .sort((a, b) => Math.abs(a.x - dragon.x) - Math.abs(b.x - dragon.x))[0];
+    return cloud?.x ?? WIDTH / 2;
+  }
   const old = before.foes.find(({ id }) => id === above.id);
   const ahead = old ? ((above.x - old.x) / between) * DELAY : 0;
   return Math.max(16, Math.min(WIDTH - 16, above.x + ahead));
@@ -150,7 +175,7 @@ function choose(world: World, aim: number, seen: Sight[], between: number): numb
   let least = Number.POSITIVE_INFINITY;
   for (let x = 16; x <= WIDTH - 16; x += 8) {
     const cost =
-      danger(x, dragon, paths, now.lane) + Math.abs(x - goal) * 0.12 + Math.abs(x - aim) * 0.04;
+      danger(x, dragon, paths, now.lanes) + Math.abs(x - goal) * 0.12 + Math.abs(x - aim) * 0.04;
     if (cost < least) {
       least = cost;
       best = x;
@@ -159,8 +184,13 @@ function choose(world: World, aim: number, seen: Sight[], between: number): numb
   return best;
 }
 
-export function playBot(stage: Stage, carry: Carry, rnd: () => number): BotResult {
-  const world = createWorld(stage, carry);
+export function playBot(
+  stage: Stage,
+  carry: Carry,
+  rnd: () => number,
+  team?: FriendId[],
+): BotResult {
+  const world = createWorld(stage, carry, team);
   const memory: Sight[] = [];
   const steps = Math.round(THINK / FRAME);
   const late = Math.round(DELAY / THINK);
@@ -169,6 +199,7 @@ export function playBot(stage: Stage, carry: Carry, rnd: () => number): BotResul
   let aim = world.dragon.x;
   let miss = 0;
   let missWait = 0;
+  let drag = 0;
   for (let i = 0; i < LONGEST / FRAME; i++) {
     if (i % steps === 0) {
       memory.push(look(world));
@@ -178,12 +209,15 @@ export function playBot(stage: Stage, carry: Carry, rnd: () => number): BotResul
         missWait = MISS_EVERY;
         miss = (rnd() * 2 - 1) * MISS;
       }
-      aim = choose(world, aim, memory.slice(0, -late), THINK);
+      const seen = memory.slice(0, -late);
+      aim = choose(world, aim, seen, THINK);
+      const wind = seen.at(-1)?.wind;
+      drag = wind?.blowing ? wind.push * DRAG : 0;
     }
     const most = SPEED * FRAME;
     const toward = (value: number) => Math.max(-most, Math.min(most, value));
     const { dragon, phase } = world;
-    const move = { dx: toward(aim + miss - dragon.x), dy: toward(HOME_Y - dragon.y) };
+    const move = { dx: toward(aim + miss + drag - dragon.x), dy: toward(HOME_Y - dragon.y) };
     for (const { type } of step(world, move, FRAME)) {
       if (type !== 'hurt') continue;
       result.hits++;

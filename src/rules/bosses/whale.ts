@@ -4,10 +4,10 @@ import type { Boss } from './types';
 
 const AREA = { left: 90, right: 150, speed: 20 };
 /** 動き始めてから撃つまでの秒数 */
-const SHOOT_AT = [1.5, 3];
+const SHOOT_AT = [2, 3.5];
 /** 前の潮が画面から消えてから次を吹けるように、撃ち終わってから少し待つ */
-const MOVE_SECONDS = 4.2;
-const SPREAD = 14;
+const MOVE_SECONDS = 5;
+const SPREAD = 18;
 const SPOUT = { count: 8, every: 18, speed: 70 };
 
 export const whale: Boss = {

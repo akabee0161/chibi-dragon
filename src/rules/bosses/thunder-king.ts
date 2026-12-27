@@ -4,8 +4,9 @@ import { WARN_SECONDS, change, degrees, drift } from './moves';
 import type { Boss } from './types';
 
 const AREA = { left: 60, right: 180, speed: 30 };
-const SHOOT_AT = [1, 2.5];
-const MOVE_SECONDS = 3;
+/** 弾が主人公に届くまで約 3 秒。列が光る前に通り過ぎるように、先に撃つ */
+const SHOOT_AT = [0.1, 1.6];
+const MOVE_SECONDS = 4.8;
 const SPREAD = 20;
 /** かみなりが落ちている間は、次の動きを始めない */
 const STRIKE_SECONDS = 0.4;
