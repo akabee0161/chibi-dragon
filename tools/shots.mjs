@@ -270,6 +270,118 @@ const beginWith = async (page, place) => {
 
 const screenOf = (page) => page.evaluate(() => window.game.flow().screen);
 
+async function snowTour(page, shoot, complain) {
+  await beginWith(page, 'ゆきやま');
+  await watch(page, 3.6);
+  await shoot('pair');
+  await until(page, complain, 'split', "world.foes.some(({ kind }) => kind === 'longtail')");
+  await advance(page, 0.35);
+  await shoot('split');
+  await until(page, complain, 'wall', 'world.walls[0]?.y > 130');
+  await shoot('hole');
+  await until(
+    page,
+    complain,
+    'crack',
+    'world.nextWall === 2 && world.walls.some(({ hp }) => hp <= 12)',
+  );
+  await shoot('crack');
+  await rescue(page);
+  await shoot('friend');
+  await skipTo(page, 'mid');
+  await until(page, complain, 'mid', "world.foes.some((foe) => foe.pose === 'warn')");
+  await shoot('mid');
+  await page.evaluate(() => {
+    window.game.world().foes[0].hp = 1;
+    window.game.world().dragon.x = window.game.world().foes[0].x;
+  });
+  await until(
+    page,
+    complain,
+    'mid2',
+    "world.foes.filter(({ kind }) => kind === 'mid-longtail').length === 2",
+  );
+  await until(page, complain, 'mid2', "world.foes.some((foe) => foe.pose === 'warn')");
+  await shoot('mid2');
+  await skipTo(page, 'boss');
+  await page.evaluate(() => {
+    window.game.world().foes[0].hp = 600;
+  });
+  await until(page, complain, 'gust', 'world.wind?.warn > 0 && world.wind.warn < 0.5');
+  await shoot('gust');
+  await until(page, complain, 'fan', 'world.foeShots.some(({ feather, y }) => feather && y > 170)');
+  await shoot('blizzard');
+  const eagleIs = (test) =>
+    until(page, complain, 'boss', `(({ mode, beat }) => ${test})(world.foes[0])`);
+  await eagleIs("mode === 'dive' && beat > 0.3");
+  await shoot('shadow');
+  await eagleIs("mode === 'dive' && beat > 0.95");
+  await shoot('shadow2');
+  await eagleIs("mode === 'dive' && beat > 1.25");
+  await shoot('dive');
+  await finish(page);
+  await shoot('clear');
+  await press(page, 'つぎへ');
+  const { stage } = await page.evaluate(() => window.game.flow());
+  if (stage !== 5) complain(`次のステージが ${stage} です`);
+}
+
+async function starTour(page, shoot, complain) {
+  await beginWith(page, 'ほしぞら');
+  await watch(page, 2.3);
+  await shoot('swallow');
+  await watch(page, 6);
+  await shoot('cross');
+  await watch(page, 4.2);
+  await shoot('covers');
+  await until(page, complain, 'wind', 'world.wind?.warn === 0');
+  await watch(page, 1.5);
+  await shoot('wind');
+  await rescue(page);
+  await shoot('friend');
+  await skipTo(page, 'mid');
+  await until(page, complain, 'mid', "world.foes.some((foe) => foe.pose === 'warn')");
+  await shoot('mid');
+  await until(page, complain, 'fan', 'world.foeShots.length === 5');
+  await advance(page, 0.8);
+  await shoot('fan');
+  await skipTo(page, 'back');
+  await watch(page, 6.5);
+  await shoot('wall');
+  await skipTo(page, 'boss');
+  await page.evaluate(() => {
+    window.game.world().foes[0].hp = 600;
+    window.game.world().dragon.x = 90;
+  });
+  await until(
+    page,
+    complain,
+    'stars',
+    'world.foeShots.some(({ feather, y }) => feather && y > 200)',
+  );
+  await shoot('stars');
+  await until(page, complain, 'lane', 'world.bolts[0]?.warn < 0.4');
+  await shoot('lane');
+  await until(page, complain, 'flame', 'world.bolts[0]?.warn === 0 && world.bolts[0].left < 0.7');
+  await shoot('flame');
+  await until(
+    page,
+    complain,
+    'called',
+    "world.foes.filter(({ kind }) => kind === 'swallow').length === 2",
+  );
+  await advance(page, 0.8);
+  await shoot('called');
+  await page.evaluate(() => {
+    const { game } = window;
+    const boss = game.world().foes.find((foe) => !foe.path);
+    boss.hp = 0.5;
+    game.world().fires.push({ x: boss.x, y: boss.y, vx: 0, vy: 0, radius: 3, power: 1 });
+    game.advance(1.1);
+  });
+  await shoot('beaten');
+}
+
 /** 夜の大ドラゴンを倒して、最後の場面に入った所まで進める */
 async function toEnding(page) {
   await beginWith(page, 'ほしぞら');
@@ -357,14 +469,16 @@ async function picks(page, shoot, complain) {
   await advance(page, 0.1);
   await check('stages');
   await press(page, 'あらし');
-  await press(page, 'ホタル');
+  await press(page, 'トンボ');
+  await press(page, 'ハチドリ');
   await advance(page, 0.1);
   await check('friends');
   await press(page, 'しゅっぱつ');
   await advance(page, 0.5);
   const team = await page.evaluate(() => window.game.world().team.join());
-  if (team !== 'ladybug,firefly') complain(`選んだ組と違います: ${team}`);
+  if (team !== 'dragonfly,hummingbird') complain(`選んだ組と違います: ${team}`);
 }
+const FOUR = { cleared: 4, fruits: 64, friends: ['bird', 'ladybug', 'firefly', 'dragonfly'] };
 const ALL = {
   cleared: 5,
   fruits: 82,
@@ -380,8 +494,10 @@ export const SCRIPTS = {
   cloud: { before: withSave({ cleared: 1, fruits: 13, friends: ['bird'] }), play: cloudTour },
   storm: { before: withSave(TWO), play: stormTour },
   ending: { before: withSaveOnce(ALL), play: ending },
-  picks: { before: withSave(THREE), play: picks },
-  picksSmall: { width: 360, height: 640, before: withSave(THREE), play: picks },
+  snow: { before: withSave(THREE), play: snowTour },
+  star: { before: withSave(FOUR), play: starTour },
+  picks: { before: withSave(ALL), play: picks },
+  picksSmall: { width: 360, height: 640, before: withSave(ALL), play: picks },
   /** 初めての子には、まだ行けない所が見える */
   locked: {
     async play(page, shoot) {

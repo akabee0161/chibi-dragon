@@ -135,6 +135,78 @@ R [bd ch sd ch bd bd sd ch]7 bd ch sd ch sd lt lt ht
 R [bd ch ch ch sd ch ch ch]6 bd ch sd ch bd ch sd ch bd sd lt lt sd sd ht ht
 `;
 
+/** 雪山。ニ長調、澄んだ静かな感じ、24 小節 */
+const snow = `
+; メロディ（ビブラフォン。17 小節目からはフルート）
+A t115 L @11 v15 p66 q8 o5 l8
+A f+2a4>d4< >c+2<a4e4 b2f+4b4 a2.r4 g4.ab4>d4< a2f+2 g4.f+e4g4 e2.r4
+A f+2a4>d4< >c+2<a4e4 b2f+4b4 a4>c+4<f+4a4 b4.ag4b4 a4g4e4c+4 d2f+4a4 d2.r4
+A @73 v15 q7 >d2<b4f+4 >c+2<a4f+4 b4.>c+d4<b4 a2.r4 g4.ab4g4 >c+4<b4a4e4 f+2a4>d4< >c+2.<r4
+; 静かに上下する分散和音（ナイロンギター）
+B @24 v13 p46 q8 o3 l8
+B da>df+<a>f+d<a <a>ea>c+<e>c+<ae <b>f+b>d<f+>d<bf+ <f+>c+f+ac+af+c+ <g>dgbdbgd da>df+<a>f+d<a eb>eg<b>ge<b <a>ea>c+<e>c+<ae
+B da>df+<a>f+d<a <a>ea>c+<e>c+<ae <b>f+b>d<f+>d<bf+ <f+>c+f+ac+af+c+ <g>dgbdbgd <a>ea>c+<e>c+<ae da>df+<a>f+d<a da>df+<a>f+d<a
+B <b>f+b>d<f+>d<bf+ <f+>c+f+ac+af+c+ <g>dgbdbgd da>df+<a>f+d<a eb>eg<b>ge<b <a>ea>c+<e>c+<ae da>df+<a>f+d<a <a>ea>c+<e>c+<ae
+; うすい和音（オルガン）
+C1 @19 v10 p36 o4 l1
+C1 f+ e f+ f+ g f+ g e
+C1 f+ e f+ f+ g e f+ f+
+C1 f+ f+ g f+ g e f+ e
+C2 @19 v10 p92 o4 l1
+C2 a a b a b a b a
+C2 a a b a b a a a
+C2 b a b a b a a a
+; ベース
+D @34 v13 p62 q7 o2
+D d2a2 <a2>e2 <b2>f+2 <f+2>c+2 <g2>d2 d2a2 e2b2 <a2>e2
+D d2a2 <a2>e2 <b2>f+2 <f+2>c+2 <g2>d2 <a2>e2 d2a2 d2a2
+D <b2>f+2 <f+2>c+2 <g2>d2 d2a2 e2b2 <a2>e2 d2a2 <a2>e2
+; 雪が光るような音（鈴）
+E @112 v12 p90 o5 l8
+E r1 r1 r1 r2rf+a>c+< r1 r1 r1 r2ra>c+e<
+E r1 r1 r1 r1 r1 r1 r1 r2rf+a>d<
+E r1 r1 r1 r2rf+a>d< r1 r1 r1 r2ra>c+e<
+R v10 p64 l8
+R [bd4 ch ch r4 ch ch]23 bd4 ch ch ch ch ch4
+`;
+
+/** 星空。イ長調、広い空を前へ進む感じ、24 小節 */
+const star = `
+; メロディ（矩形波。17 小節目からはフルート）
+A t130 L @80 v13 p68 q7 o4 l8
+A e4a4>c+4.<b b2g+4e4 f+4a4>c+4.e< >d2<a2 >c+4.<ba4e4 g+4.ab2 a4.f+d4f+4 e2.r4
+A e4a4>c+4.<b b2g+4e4 f+4a4>c+4.e< >f+4.ed4<a4 b4.af+4a4 b4>c+4d4<b4 a4.ea4>c+4< a2.r4
+A @73 v15 >>c+2<a4>c+4 d4.ef+4d4 e2c+4<a4 b2.r4 >d4.c+<b4>d4 f+4e4d4<a4 b4.>c+d4e4 e2<b4g+4<
+; 星がまたたくような分散和音（ナイロンギター）
+B @24 v14 p46 q7 o3 l8
+B <a>ea>c+<e>c+<ae eb>eg+<b>g+e<b <f+>c+f+ac+af+c+ da>df+<a>f+d<a <a>ea>c+<e>c+<ae eb>eg+<b>g+e<b da>df+<a>f+d<a eb>eg+<b>g+e<b
+B <a>ea>c+<e>c+<ae eb>eg+<b>g+e<b <f+>c+f+ac+af+c+ da>df+<a>f+d<a da>df+<a>f+d<a eb>eg+<b>g+e<b <a>ea>c+<e>c+<ae <a>ea>c+<e>c+<ae
+B <f+>c+f+ac+af+c+ da>df+<a>f+d<a <a>ea>c+<e>c+<ae eb>eg+<b>g+e<b <b>f+b>d<f+>d<bf+ da>df+<a>f+d<a eb>eg+<b>g+e<b eb>eg+<b>g+e<b
+; うすい和音（オルガン）
+C1 @19 v10 p36 o4 l1
+C1 e e f+ f+ e e f+ e
+C1 e e f+ f+ f+ e e e
+C1 f+ f+ e e f+ f+ e e
+C2 @19 v10 p92 o4 l1
+C2 a g+ a a a g+ a g+
+C2 a g+ a a a g+ a a
+C2 a a a g+ b a g+ g+
+; 前へ進むベース
+D @34 v14 p62 q6 o2 l8
+D <a4aaa4>e4 e4eee4b4 <f+4f+f+f+4>c+4 d4ddd4a4 <a4aaa4>e4 e4eee4b4 d4ddd4a4 e4eee4b4
+D <a4aaa4>e4 e4eee4b4 <f+4f+f+f+4>c+4 d4ddd4a4 d4ddd4a4 e4eee4b4 <a4aaa4>e4 <a4aaa4>e4
+D <f+4f+f+f+4>c+4 d4ddd4a4 <a4aaa4>e4 e4eee4b4 <b4bbb4>f+4 d4ddd4a4 e4eee4b4 e4eee4b4
+; メロディの切れ目で光る音（ビブラフォン）
+E @11 v14 p90 o5 l8
+E r1 r1 r1 r1 r1 r1 r1 r2reg+b
+E r1 r1 r1 r1 r1 r1 r1 r2rea>c+<
+E r1 r1 r1 r2reg+b r1 r1 r1 r2reg+b
+R v12 p64 l8
+R [bd ch ch ch sd ch ch ch]7 bd ch sd ch bd sd lt lt
+R [bd ch ch ch sd ch ch ch]7 bd ch sd ch lt lt ht sd
+R [bd ch sd ch bd bd sd ch]7 bd ch sd ch lt lt sd sd
+`;
+
 /** ボス。ホ短調、低い音で急ぐ感じ、16 小節 */
 const boss = `
 ; メロディ（のこぎり波）
@@ -178,7 +250,7 @@ R v14 p64 l8
 R bd4 sd4 bd bd sd4 bd4 sd4 bd bd sd4 bd4 sd4 bd bd sd sd bd4 bd bd cy2
 `;
 
-export const SONGS = { title, forest, cloud, storm, boss, clear };
+export const SONGS = { title, forest, cloud, storm, snow, star, boss, clear };
 export type SongId = keyof typeof SONGS;
 
 /** 効果音は、全部で同時に 4 音まで */
@@ -199,6 +271,12 @@ export const EFFECTS = {
   warn: 'A t160 @6 v15 p64 o5 l16 e r e r e8\nA1 @81 v15 p64 o4 l16 b- r b- r b-8',
   /** 雲が消えた。やわらかく抜ける音 */
   poof: 'A t200 @73 v15 p64 o5 l32 e g >c< a16\nR v13 p64 l16 ch ch r8',
+  /** 氷が割れた。高くはじける音 */
+  crack: 'A t200 @112 v14 p64 o6 l32 >e< b g e\nR v13 p64 l16 sd ch',
+  /** ハチドリが弾を消した。小さな 2 音 */
+  swat: 'A t200 @11 v14 p64 o6 l32 e b r16',
+  /** 炎を吹いた。低くひろがる音 */
+  flame: 'A t150 @81 v15 p64 o2 l16 c e g >c <b- g e c r4\nR v14 p64 l8 lt oh lt oh r4',
   /** 風が吹く。上がって下がる笛の音 */
   wind: 'A t150 @73 v15 p64 o5 l32 c d e f g a b >c d c< b a g f e d c8\nR v13 p64 l8 ch oh r4 ch',
   /** かみなりが落ちた。はじける音と、低くひびく音 */

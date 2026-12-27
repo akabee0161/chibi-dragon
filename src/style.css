@@ -222,6 +222,16 @@ button svg {
   background: #565a8c;
 }
 
+[data-scene="snow"],
+[data-scene="snow"] body {
+  background: #7f94b4;
+}
+
+[data-scene="star"],
+[data-scene="star"] body {
+  background: #2f346b;
+}
+
 /* 絵の 1 コマ目だけを見せる。--dot は 1 点の大きさ */
 .picture {
   --dot: calc(100cqw / 240);
@@ -258,8 +268,8 @@ button svg {
 .places {
   display: flex;
   flex-direction: column-reverse;
-  gap: 3.5cqw;
-  margin-top: 4cqw;
+  gap: 2.8cqw;
+  margin-top: 3cqw;
 }
 
 .places button {
@@ -267,12 +277,18 @@ button svg {
   justify-content: flex-start;
   gap: 4cqw;
   width: 82cqw;
-  min-height: 34cqw;
+  min-height: 21.5cqw;
   padding: 0 4cqw;
   color: #fff;
-  font-size: 10cqw;
+  font-size: 9cqw;
   paint-order: stroke fill;
   -webkit-text-stroke: 1.8cqw var(--edge);
+}
+
+.places button > .picture:first-child {
+  --dot: calc(100cqw / 560);
+  /* 絵の幅が違っても、名前の始まりをそろえる。128 は、いちばん広い絵の幅 */
+  margin-inline: calc((128 - var(--w)) * var(--dot) / 2);
 }
 
 .places [data-place="forest"] {
@@ -285,6 +301,14 @@ button svg {
 
 .places [data-place="storm"] {
   background: #565a8c;
+}
+
+.places [data-place="snow"] {
+  background: #7f94b4;
+}
+
+.places [data-place="star"] {
+  background: #2f346b;
 }
 
 .places button:disabled {
@@ -326,6 +350,20 @@ button svg {
 .friends button .picture {
   --dot: calc(100cqw / 120);
   opacity: 0.6;
+}
+
+/* 4 匹からは、小さく詰めて並べる */
+.friends:has(:nth-child(4)) {
+  gap: 2.5cqw;
+  margin-top: 4cqw;
+}
+
+.friends:has(:nth-child(4)) button {
+  min-height: 18.5cqw;
+}
+
+.friends:has(:nth-child(4)) .picture {
+  --dot: calc(100cqw / 185);
 }
 
 .friends button[aria-pressed="true"] {

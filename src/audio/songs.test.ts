@@ -26,7 +26,7 @@ it('クリアの曲のほかは、繰り返す', () => {
   const looping = Object.entries(SONGS)
     .filter(([, mml]) => parseMml(mml).loopStart !== null)
     .map(([id]) => id);
-  expect(looping).toEqual(['title', 'forest', 'cloud', 'storm', 'boss']);
+  expect(looping).toEqual(['title', 'forest', 'cloud', 'storm', 'snow', 'star', 'boss']);
 });
 
 it.each(Object.entries(SONGS))('%s は、どのパートも同じ長さで、小節の切れ目で終わる', (id, mml) => {
@@ -36,28 +36,29 @@ it.each(Object.entries(SONGS))('%s は、どのパートも同じ長さで、小
 });
 
 it('ステージの曲は 16 小節以上、クリアは 4 小節', () => {
-  for (const id of ['forest', 'cloud', 'storm'] as const) {
+  for (const id of ['forest', 'cloud', 'storm', 'snow', 'star'] as const) {
     expect(parseMml(SONGS[id]).length, id).toBeGreaterThanOrEqual(16 * barOf(id));
   }
   expect(parseMml(SONGS.clear).length).toBe(4 * BAR);
 });
 
-it('雲、森、嵐、ボスの順に速く、題は雲よりゆっくり', () => {
-  const order = ['title', 'cloud', 'forest', 'storm', 'boss'] as const;
+it('題、雲、雪、森、星、嵐、ボスの順に速い', () => {
+  const order = ['title', 'cloud', 'snow', 'forest', 'star', 'storm', 'boss'] as const;
   const speeds = order.map((id) => parseMml(SONGS[id]).tempos[0]?.bpm ?? 0);
   expect(speeds).toEqual([...new Set(speeds)].sort((a, b) => a - b));
 });
 
 it('効果音は短い。何度も鳴る物は 0.3 秒以内', () => {
   for (const [id, mml] of Object.entries(EFFECTS)) {
-    const most = ['pop', 'fruit', 'poof'].includes(id) ? 0.3 : 1.5;
+    const most = ['pop', 'fruit', 'poof', 'crack', 'swat'].includes(id) ? 0.3 : 1.5;
     expect(secondsOf(mml), id).toBeLessThanOrEqual(most);
     expect(secondsOf(mml), id).toBeGreaterThan(0);
   }
 });
 
 it('遊びの出来事に、効果音がある', () => {
-  expect(Object.keys(EFFECTS)).toEqual(expect.arrayContaining(['poof', 'wind', 'thunder']));
+  const wanted = ['poof', 'wind', 'thunder', 'crack', 'swat', 'flame'];
+  expect(Object.keys(EFFECTS)).toEqual(expect.arrayContaining(wanted));
 });
 
 it.each(Object.entries(EFFECTS))('%s は、同時に 4 音まで', (_, mml) => {

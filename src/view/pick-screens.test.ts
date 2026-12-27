@@ -67,7 +67,13 @@ describe('仲間を選ぶ画面', () => {
   it('5 匹とも、名前で選べる', () => {
     const friends = ['bird', 'ladybug', 'firefly', 'dragonfly', 'hummingbird'] as const;
     const { labels } = setUp({ cleared: 5, friends: [...friends] }, { screen: 'friends' });
-    expect(labels().slice(0, 5)).toEqual(['ことり', 'テントウムシ', 'ホタル', 'トンボ', 'ハチドリ']);
+    expect(labels().slice(0, 5)).toEqual([
+      'ことり',
+      'テントウムシ',
+      'ホタル',
+      'トンボ',
+      'ハチドリ',
+    ]);
   });
 
   it('長い名前は、ことばの切れ目で折り返す', () => {

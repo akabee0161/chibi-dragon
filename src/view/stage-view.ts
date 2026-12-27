@@ -1,6 +1,6 @@
 /** 世界を絵にする。世界を読むだけで、書き換えない */
 import type { Flow } from '../flow';
-import { isBoss } from '../rules/bosses';
+import { BOSSES, isBoss } from '../rules/bosses';
 import { SWAN_BAND, swanFacing } from '../rules/bosses/swan';
 import { HEIGHT, WIDTH } from '../rules/foes';
 import { SLOTS, friendSpot } from '../rules/friends';
@@ -9,7 +9,7 @@ import type { Foe, FoeId, FriendId, GameEvent, Stage, World } from '../rules/typ
 import { GROW_SECONDS } from '../rules/world';
 import { STAGES } from '../stages';
 import type { Art, ArtName } from './assets';
-import { drawBolts, drawCover, drawWind } from './hazards';
+import { drawBolts, drawCover, drawFlames, drawIce, drawShadow, drawWind } from './hazards';
 import { drawHud } from './hud';
 import type { Painter } from './painter';
 import { drawSky } from './sky';
@@ -29,6 +29,8 @@ const FLAPS = 8;
 const BLINKS = 5;
 /** 終わりの場面で、主人公が出る所 */
 const ENDING = { x: 120, y: 178, seconds: 0.5 };
+/** 夜の大ドラゴンが飛ばす星。飾りの黄色い星と見分ける */
+const STAR_SHOT = 0xff9a8a;
 const LANE = { color: 0xe2453c, half: 34 };
 const SHOTS: Record<FriendId, ArtName> = {
   bird: 'feather',
@@ -45,6 +47,11 @@ const WARN_SPEED: Partial<Record<FoeId, number>> = {
   swan: 10,
   'big-bat': 10,
   'eagle-owl': 5,
+  'big-longtail': 10,
+  'mid-longtail': 10,
+  'ice-eagle': 5,
+  'dark-dragon': 5,
+  'night-dragon': 5,
 };
 
 /** 少しの間だけ見える物。part は 0〜1 で、どこまで進んだか */
@@ -105,6 +112,11 @@ export function createStageView(paint: Painter, art: Art): StageView {
     const near = (foe: { x: number; y: number }) => Math.hypot(foe.x - x, foe.y - y);
     const [foe] = [...lastFoes].sort((a, b) => near(a) - near(b));
     if (!foe) return;
+    // 2 羽に分かれる敵は、消えたように見せない
+    if (foe.kind === 'longtail-pair' || (isBoss(foe.kind) && BOSSES[foe.kind].splits)) {
+      burst(x, y, 6, 30);
+      return;
+    }
     const big = isBoss(foe.kind);
     if (foe.kind === 'night-dragon') {
       // 大ドラゴンは消えずに、笑って上へ飛んでいく
@@ -143,6 +155,16 @@ export function createStageView(paint: Painter, art: Art): StageView {
 
   function drawFoe(foe: Foe, seconds: number): void {
     const look = { tint: tintOf(foe, seconds) };
+    if (foe.kind === 'swallow') {
+      // 絵は左下向き。来た方へ、光の尾を引く
+      const way = foe.path === 'slant-right' ? 1 : -1;
+      for (const i of [3, 2, 1]) {
+        const trail = { scale: 1 - i * 0.2, alpha: 0.8 - i * 0.18 };
+        paint.put(art.star[0], foe.x - way * i * 7, foe.y - i * 10, trail);
+      }
+      paint.put(frame('swallow', 10), foe.x, foe.y, { ...look, flip: way > 0 });
+      return;
+    }
     const facing = foe.kind === 'swan' ? swanFacing(foe) : 0;
     if (facing !== 0) {
       // 絵は左向き
@@ -247,7 +269,11 @@ export function createStageView(paint: Painter, art: Art): StageView {
       ended = over ? ended + seconds : 0;
       const still = world.freeze > 0 || world.phase === 'lost';
       background(world.stage.scene, still ? 0 : seconds);
-      for (const foe of world.foes) drawLane(foe);
+      for (const foe of world.foes) {
+        drawLane(foe);
+        drawShadow(paint, foe);
+      }
+      drawFlames(paint, art, world, time);
       drawThings(world);
       const fire = `fire-${lookOf(levelOf(world.carry.fruits))}` as const;
       for (const shot of world.fires) {
@@ -255,6 +281,7 @@ export function createStageView(paint: Painter, art: Art): StageView {
       }
       for (const foe of world.foes) drawFoe(foe, seconds);
       for (const cover of world.covers) drawCover(paint, art, cover, tintOf(cover, seconds));
+      for (const ice of world.walls) drawIce(paint, art, ice, tintOf(ice, seconds));
       drawBolts(paint, art, world, time);
       for (const slot of over ? [] : SLOTS) {
         const id = world.team[slot];
@@ -267,7 +294,9 @@ export function createStageView(paint: Painter, art: Art): StageView {
       drawDragon(world);
       for (const { x, y, vx, vy, feather } of world.foeShots) {
         if (!feather) paint.put(art['foe-shot'][0], x, y);
-        else paint.put(art['swan-feather'][0], x, y, { turn: Math.atan2(vy, vx) - Math.PI / 2 });
+        else if (world.stage.scene === 'star') {
+          paint.put(art.star[0], x, y, { turn: time * 4, scale: 1.3, tint: STAR_SHOT });
+        } else paint.put(art['swan-feather'][0], x, y, { turn: Math.atan2(vy, vx) - Math.PI / 2 });
       }
       drawWind(paint, art, world, time);
       drawSparks(seconds);
@@ -300,6 +329,8 @@ export function createStageView(paint: Painter, art: Art): StageView {
       for (const { type, x, y } of events) {
         if (type === 'pop') spinAway(x, y);
         else if (type === 'poof') burst(x, y, 8, 30, 0.4, 'cloud-bit');
+        else if (type === 'crack') burst(x, y, 6, 26, 0.35, 'cloud-bit');
+        else if (type === 'swat') burst(x, y, 4, 12, 0.25);
         else if (type === 'fruit') burst(x, y, 4, 16, 0.35);
         else if (type === 'friend') burst(x, y, 10, 44, 0.8);
         else if (type === 'stronger') burst(x, y, 8, 40, 0.6);
