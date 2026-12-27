@@ -17,6 +17,8 @@ const NAMES: Record<FriendId, string[]> = {
   bird: ['ことり'],
   ladybug: ['テントウ', 'ムシ'],
   firefly: ['ホタル'],
+  dragonfly: ['トンボ'],
+  hummingbird: ['ハチドリ'],
 };
 
 /** 絵の 1 コマ目。大きさは CSS の --dot（1 点の大きさ）で決まる */

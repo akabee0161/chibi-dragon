@@ -2,7 +2,7 @@ export type RoadFoe = 'bee' | 'bee-shooter' | 'butterfly' | 'bat';
 export type BossId = 'big-bee' | 'beetle' | 'twin-butterfly' | 'swan' | 'big-bat' | 'eagle-owl';
 export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
-export type FriendId = 'bird' | 'ladybug' | 'firefly';
+export type FriendId = 'bird' | 'ladybug' | 'firefly' | 'dragonfly' | 'hummingbird';
 
 /** 何秒に、どこに、何が出るか。弧の道筋では、x は下りていく先 */
 export interface Spawn {
@@ -66,6 +66,8 @@ export interface Shot extends Drop {
   feather?: true;
   /** 敵を追う弾が、消えるまでの秒数 */
   life?: number;
+  /** 突き抜ける弾が、もう当たった敵の id。同じ敵には 1 回だけ当たる */
+  pierced?: number[];
 }
 
 export interface Foe extends Drop {
@@ -109,6 +111,8 @@ export interface World {
   phase: 'front' | 'mid' | 'back' | 'boss' | 'won' | 'lost';
   /** 今の場面に入ってからの秒数 */
   clock: number;
+  /** 遊び始めてからの秒数。成長で止まっている間は進まない */
+  flown: number;
   dragon: { x: number; y: number; hearts: number; safe: number };
   carry: Carry;
   /** 連れている仲間。0 番が左、1 番が右 */
@@ -154,6 +158,7 @@ export interface GameEvent {
     | 'stronger'
     | 'grow'
     | 'friend'
+    | 'swat'
     | 'boss'
     | 'bigFruit'
     | 'won'

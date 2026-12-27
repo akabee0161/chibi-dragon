@@ -1,7 +1,7 @@
 import { FOREST } from '../stages/forest';
 import { playBot, seeded } from './bot';
 import { friendSpot } from './friends';
-import { run, stageOf, worldOf } from './testing';
+import { count, run, shotAt, stageOf, worldOf } from './testing';
 import type { FriendId, Shot, World } from './types';
 import { addFoe, createWorld } from './world';
 
@@ -38,6 +38,8 @@ describe('撃ち方', () => {
     ['bird', 0.35, [0], 340, 1],
     ['ladybug', 0.6, [-15, 0, 15], 240, 1],
     ['firefly', 0.7, [0], 200, 2],
+    ['dragonfly', 1, [0], 300, 3],
+    ['hummingbird', 0.6, [0], 300, 1],
   ] as const)('%s', (friend, every, leans, fast, power) => {
     const world = only([friend]);
     run(world, FRAME);
@@ -150,3 +152,106 @@ it.each([
     expect(result.bossSeconds).toBeCloseTo(was.bossSeconds, 3);
   },
 );
+
+describe('トンボ', () => {
+  it('縦に並んだ敵 3 匹を突き抜け、それぞれに 1 回ずつ当たる', () => {
+    const world = only([]);
+    const ages = [1.7, 2.4, 3.1];
+    const foes = ages.map((age) =>
+      Object.assign(addFoe(world, 'bee', 120, 'down', age), { hp: 9, maxHp: 9 }),
+    );
+    world.fires.push({ x: 120, y: 260, vx: 0, vy: -300, radius: 4, power: 3, pierced: [] });
+    run(world, 0.7, () => foes.forEach((foe, i) => Object.assign(foe, { age: ages[i] })));
+    expect(foes.map(({ hp, maxHp }) => maxHp - hp)).toEqual([3, 3, 3]);
+  });
+
+  it('大きなボスの中を何コマもかけて通っても、1 回しか当たらない', () => {
+    const world = only(['dragonfly']);
+    const boss = Object.assign(addFoe(world, 'swan', 94, null), { radius: 40 });
+    run(world, FRAME);
+    world.friendWaits = [9999, 9999];
+    run(world, 1.4, () => Object.assign(boss, { x: 94, beat: 1.4 }));
+    expect(boss.maxHp - boss.hp).toBe(3);
+    expect(world.fires).toHaveLength(0);
+  });
+
+  it('雲とたまごでは止まる', () => {
+    const shot = (): Shot => ({
+      ...{ x: 120, y: 200, vx: 0, vy: 0, radius: 4, power: 3 },
+      pierced: [],
+    });
+    const world = only([]);
+    world.covers.push({ id: 99, x: 120, y: 190, hp: 9, hides: null });
+    world.fires.push(shot());
+    run(world, FRAME);
+    expect(world.fires).toHaveLength(0);
+    world.covers = [];
+    world.egg = { x: 120, y: 200, hp: 9 };
+    world.fires.push(shot());
+    run(world, FRAME);
+    expect(world.fires).toHaveLength(0);
+    expect(world.egg?.hp).toBe(6);
+  });
+});
+
+describe('ハチドリ', () => {
+  const around = (world: World, slot: 0 | 1) => {
+    const { x, y } = friendSpot(world, slot);
+    return { x: x - world.dragon.x, y: y - world.dragon.y };
+  };
+
+  it.each([0, 1] as const)('枠 %i で、主人公のまわりを半径 34、1.6 秒で 1 周する', (slot) => {
+    const world = only(slot === 0 ? ['hummingbird'] : ['bird', 'hummingbird']);
+    const start = around(world, slot);
+    run(world, 0.8, () => {
+      const { x, y } = around(world, slot);
+      expect(Math.hypot(x, y)).toBeCloseTo(34);
+    });
+    expect(around(world, slot).x).toBeCloseTo(-start.x);
+    expect(around(world, slot).y).toBeCloseTo(-start.y);
+    run(world, 0.8);
+    expect(around(world, slot).x).toBeCloseTo(start.x);
+  });
+
+  it('場面が変わっても、位置が飛ばない', () => {
+    const world = only(['hummingbird']);
+    world.stage.frontSeconds = 1;
+    let last = around(world, 0);
+    run(world, 2, () => {
+      const now = around(world, 0);
+      expect(Math.hypot(now.x - last.x, now.y - last.y)).toBeLessThan(3);
+      last = now;
+    });
+    expect(world.phase).toBe('mid');
+  });
+
+  it('成長で止まっている間は回らない', () => {
+    const world = only(['hummingbird']);
+    run(world, 0.3);
+    const before = around(world, 0);
+    world.freeze = 0.8;
+    run(world, 0.7);
+    expect(around(world, 0)).toEqual(before);
+  });
+
+  it.each([0, 1] as const)('枠 %i で、近くの弾だけを消し、炎は消せない', (slot) => {
+    const world = only(slot === 0 ? ['hummingbird'] : ['bird', 'hummingbird']);
+    world.dragon.safe = 9;
+    const { x, y } = friendSpot(world, slot);
+    const [close, far] = [shotAt(x + 9, y), shotAt(x + 30, y)];
+    world.foeShots.push(close, far);
+    world.bolts.push({ x, warn: 1, left: 0.4 });
+    const events = run(world, FRAME);
+    expect(world.foeShots).toEqual([far]);
+    expect(count(events, 'swat')).toBe(1);
+    expect(world.bolts).toHaveLength(1);
+  });
+
+  it('いなければ、弾は消えない', () => {
+    const world = only(['bird']);
+    world.dragon.safe = 9;
+    world.foeShots.push(shotAt(120, 306));
+    run(world, 1.6);
+    expect(world.foeShots).toHaveLength(1);
+  });
+});

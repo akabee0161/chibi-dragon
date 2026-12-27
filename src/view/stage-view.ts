@@ -32,7 +32,13 @@ const BLINKS = 5;
 /** 終わりの場面で、主人公が出る所 */
 const ENDING = { x: 120, y: 178, seconds: 0.5 };
 const LANE = { color: 0xe2453c, half: 34 };
-const SHOTS: Record<FriendId, ArtName> = { bird: 'feather', ladybug: 'petal', firefly: 'glow' };
+const SHOTS: Record<FriendId, ArtName> = {
+  bird: 'feather',
+  ladybug: 'petal',
+  firefly: 'glow',
+  dragonfly: 'needle',
+  hummingbird: 'nectar',
+};
 const SCENES = STAGES.map(({ scene }) => scene);
 /** 合図の姿がある敵と、そのコマを替える速さ。色が大きく変わる物は、点滅が 1 秒に 3 回を超えない速さにする */
 const WARN_SPEED: Partial<Record<FoeId, number>> = {

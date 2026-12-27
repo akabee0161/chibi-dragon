@@ -3,7 +3,7 @@ import { addBolt, boltTouches, moveBolts } from './bolts';
 import { BOSSES, moveBoss } from './bosses';
 import { appearCovers, coverAt, coversDone, moveCovers, takeOpened } from './covers';
 import { AREA, FOES, HEIGHT, SHOOT_LINE, START_Y, WIDTH, isShooter, limit, pathSpot } from './foes';
-import { TEAM_SIZE, chase, fireFriends } from './friends';
+import { TEAM_SIZE, chase, fireFriends, swat } from './friends';
 import { firesOf, fruitsAfterClear, levelOf, lookOf } from './growth';
 import type {
   Carry,
@@ -57,6 +57,7 @@ export function createWorld(stage: Stage, carry: Carry, team = carry.friends): W
     stage,
     phase: 'front',
     clock: 0,
+    flown: 0,
     dragon: { x: 120, y: 340, hearts: HEARTS, safe: 0 },
     carry: { fruits: carry.fruits, friends: [...carry.friends] },
     team: team.slice(0, TEAM_SIZE),
@@ -220,14 +221,17 @@ function burn(world: World, events: GameEvent[]): void {
       cover.hp -= shot.power;
       return false;
     }
-    const foe = world.foes.find(
-      (f) => f.hp > 0 && seen(f) && near(shot, f, shot.radius + f.radius),
+    const { pierced } = shot;
+    const touched = world.foes.filter(
+      (f) =>
+        f.hp > 0 && !pierced?.includes(f.id) && seen(f) && near(shot, f, shot.radius + f.radius),
     );
-    if (foe) {
+    for (const foe of pierced ? touched : touched.slice(0, 1)) {
       foe.hp -= shot.power;
       if (foe.hp <= 0) defeat(world, foe, events);
-      return false;
+      pierced?.push(foe.id);
     }
+    if (touched.length > 0 && !pierced) return false;
     const { egg } = world;
     if (egg && seen(egg) && near(shot, egg, shot.radius + EGG_RADIUS)) {
       egg.hp -= shot.power;
@@ -383,6 +387,7 @@ export function step(world: World, move: Move, dt: number): GameEvent[] {
   }
   const { dragon } = world;
   world.clock += dt;
+  world.flown += dt;
   dragon.safe = Math.max(0, dragon.safe - dt);
   dragon.x = limit(dragon.x + move.dx, AREA.left, AREA.right);
   dragon.y = limit(dragon.y + move.dy, AREA.top, AREA.bottom);
@@ -395,6 +400,7 @@ export function step(world: World, move: Move, dt: number): GameEvent[] {
   burn(world, events);
   for (const cover of takeOpened(world)) open(world, cover, events);
   pick(world, events);
+  swat(world, events);
   getHurt(world, events);
   tidy(world);
   if (world.beaten === null) follow(world, events);

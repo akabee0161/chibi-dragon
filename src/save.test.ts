@@ -71,3 +71,15 @@ it('前の版の仲間は消えるが、クリアと木の実は残り、消え�
     expect(world.carry.friends).toEqual(['bird', stage.friend]);
   }
 });
+
+it('新しい仲間 2 匹も残る', () => {
+  const storage = having();
+  const save = { cleared: 5, fruits: 80, friends: ['dragonfly' as const, 'hummingbird' as const] };
+  writeSave(storage, save);
+  expect(loadSave(storage)).toEqual(save);
+});
+
+it('ステージ 3 までの古い保存で、木の実と仲間 3 匹が残る', () => {
+  const text = '{"cleared":3,"fruits":47,"friends":["bird","ladybug","firefly"]}';
+  expect(loadSave(having(text))).toEqual(JSON.parse(text));
+});
