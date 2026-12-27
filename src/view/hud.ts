@@ -2,7 +2,7 @@
 import { BOSSES, isBoss } from '../rules/bosses';
 import { FOES } from '../rules/foes';
 import { LEVEL_FRUITS, levelOf } from '../rules/growth';
-import type { World } from '../rules/types';
+import type { BossId, World } from '../rules/types';
 import { HEARTS } from '../rules/world';
 import type { Art } from './assets';
 import type { Painter } from './painter';
@@ -18,12 +18,23 @@ export function gaugeOf(fruits: number): number {
   return to === undefined ? 1 : (fruits - from) / (to - from);
 }
 
-/** ボスの体力の残り。0〜1。双子は 2 匹を合わせて 1 本にする。ボスがいなければ null */
+/** これから分かれて出る 2 匹の体力 */
+const hidden = (kind: BossId): number => {
+  const { splits } = BOSSES[kind];
+  return splits ? FOES[splits].hp * 2 : 0;
+};
+
+/** 分かれた後の種類なら、分かれる前の種類 */
+const originOf = (kind: BossId): BossId =>
+  (Object.keys(BOSSES) as BossId[]).find((id) => BOSSES[id].splits === kind) ?? kind;
+
+/** ボスの体力の残り。0〜1。双子と、分かれる敵は、合わせて 1 本にする。ボスがいなければ null */
 export function bossPart({ foes }: World): number | null {
   const kind = foes.map((foe) => foe.kind).find(isBoss);
   if (!kind) return null;
-  const left = foes.reduce((sum, foe) => sum + (foe.kind === kind ? foe.hp : 0), 0);
-  return left / (FOES[kind].hp * (BOSSES[kind].starts?.length ?? 1));
+  const left = foes.reduce((sum, foe) => sum + (foe.kind === kind ? foe.hp : 0), hidden(kind));
+  const first = originOf(kind);
+  return left / (FOES[first].hp * (BOSSES[first].starts?.length ?? 1) + hidden(first));
 }
 
 function bar(paint: Painter, x: number, y: number, w: number, h: number, part: number, c: number) {

@@ -3,6 +3,7 @@ import type { BossId, Drop, Foe } from '../types';
 import { beetle } from './beetle';
 import { bigBat } from './big-bat';
 import { bigBee } from './big-bee';
+import { bigLongtail, midLongtail } from './big-longtail';
 import { eagleOwl } from './eagle-owl';
 import { change } from './moves';
 import { swan } from './swan';
@@ -16,6 +17,8 @@ export const BOSSES: Record<BossId, Boss> = {
   swan,
   'big-bat': bigBat,
   'eagle-owl': eagleOwl,
+  'big-longtail': bigLongtail,
+  'mid-longtail': midLongtail,
 };
 
 export const isBoss = (kind: Foe['kind']): kind is BossId => kind in BOSSES;

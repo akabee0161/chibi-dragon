@@ -26,12 +26,16 @@ export const FOES: Record<FoeId, FoeKind> = {
   'bee-shooter': BEE,
   butterfly: { hp: 3, radius: 12, speed: 55, sway: { width: 40, seconds: 3 } },
   bat: { ...BEE, hp: 3, speed: 90 },
+  'longtail-pair': { ...BEE, hp: 4, radius: 14, speed: 60 },
+  longtail: { ...BEE, radius: 9 },
   'big-bee': boss(70, 24),
   beetle: boss(185, 30),
   'twin-butterfly': boss(60, 20),
   swan: boss(550, 34),
   'big-bat': boss(150, 24),
   'eagle-owl': boss(840, 34),
+  'big-longtail': boss(150, 26),
+  'mid-longtail': boss(60, 18),
 };
 
 export const START_Y = -20;

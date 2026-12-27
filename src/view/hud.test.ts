@@ -34,4 +34,18 @@ describe('ボスの体力', () => {
     world.foes.pop();
     expect(bossPart(world)).toBe(0.5);
   });
+
+  it('分かれる中ボスは、これから出る 2 羽の分も入れて 1 本。分かれても増え直さない', () => {
+    const world = worldOf();
+    const big = addFoe(world, 'big-longtail', 120, null);
+    expect(bossPart(world)).toBe(1);
+    big.hp = 0;
+    expect(bossPart(world)).toBeCloseTo(120 / 270);
+    world.foes = [];
+    addFoe(world, 'mid-longtail', 70, null);
+    addFoe(world, 'mid-longtail', 170, null);
+    expect(bossPart(world)).toBeCloseTo(120 / 270);
+    world.foes.pop();
+    expect(bossPart(world)).toBeCloseTo(60 / 270);
+  });
 });

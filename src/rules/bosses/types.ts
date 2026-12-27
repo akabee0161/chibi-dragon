@@ -1,5 +1,5 @@
 /** 中ボスとボスの、動きの書き方 */
-import type { Drop, Foe, FoeId, Path, RoadFoe } from '../types';
+import type { BossId, Drop, Foe, FoeId, Path, RoadFoe } from '../types';
 
 /** ボスが世界に頼むこと */
 export interface BossActs {
@@ -23,6 +23,8 @@ export interface Boss {
   homeY: number;
   /** 出る所の x。2 つあれば 2 匹出る。決めなければ、まん中に 1 匹 */
   starts?: number[];
+  /** 倒すと、2 匹に分かれて出てくる種類 */
+  splits?: BossId;
   /** 入り終わった後の動きを、dt 秒進める */
   move(foe: Foe, dragon: Drop, dt: number, acts: BossActs): void;
 }

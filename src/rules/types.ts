@@ -1,5 +1,13 @@
-export type RoadFoe = 'bee' | 'bee-shooter' | 'butterfly' | 'bat';
-export type BossId = 'big-bee' | 'beetle' | 'twin-butterfly' | 'swan' | 'big-bat' | 'eagle-owl';
+export type RoadFoe = 'bee' | 'bee-shooter' | 'butterfly' | 'bat' | 'longtail-pair' | 'longtail';
+export type BossId =
+  | 'big-bee'
+  | 'beetle'
+  | 'twin-butterfly'
+  | 'swan'
+  | 'big-bat'
+  | 'eagle-owl'
+  | 'big-longtail'
+  | 'mid-longtail';
 export type FoeId = RoadFoe | BossId;
 export type Path = 'down' | 'sway' | 'swoop-left' | 'swoop-right' | 'snake';
 export type FriendId = 'bird' | 'ladybug' | 'firefly' | 'dragonfly' | 'hummingbird';
@@ -20,6 +28,12 @@ export interface CoverSpawn {
   hides: 'butterfly' | 'bee' | 'fruit' | null;
 }
 
+/** 何秒に、氷の壁が出るか。左から 6 つ。null は始めから空いた所、fruit は木の実入り */
+export interface WallSpawn {
+  at: number;
+  blocks: ('ice' | 'fruit' | null)[];
+}
+
 /** 風。at に吹き始める。合図はその 1 秒前から。push は 1 秒に流す幅で、右が正 */
 export interface Gust {
   at: number;
@@ -36,6 +50,7 @@ export interface Stage {
   back: Spawn[];
   eggAgainAt: number;
   covers?: { front: CoverSpawn[]; back: CoverSpawn[] };
+  walls?: { front: WallSpawn[]; back: WallSpawn[] };
   winds?: { front: Gust[]; back: Gust[] };
   friend: FriendId;
   mid: BossId;
@@ -80,9 +95,9 @@ export interface Foe extends Drop {
   path: Path | null;
   fruit: boolean;
   pose: 'normal' | 'warn' | 'charge';
-  /** 今の動き。path は道筋のとおり、ほかはボスの動き */
-  mode: 'path' | 'enter' | 'move' | 'warn' | 'aside' | 'charge' | 'back' | 'call';
-  /** 突進の列。合図を出したときの主人公の x */
+  /** 今の動き。path は道筋のとおり、part は 2 つに分かれて離れる間、ほかはボスの動き */
+  mode: 'path' | 'part' | 'enter' | 'move' | 'warn' | 'aside' | 'charge' | 'back' | 'call';
+  /** 突進の列。合図を出したときの主人公の x。分かれる間は、分かれた所の x */
   aimX: number;
   /** 横切る帯。合図を出したときの主人公の y */
   aimY: number;
@@ -106,6 +121,13 @@ export interface Cover extends Drop {
   hides: CoverSpawn['hides'];
 }
 
+/** 氷の壁の 1 つ。fruit は木の実入り */
+export interface Ice extends Drop {
+  id: number;
+  hp: number;
+  fruit: boolean;
+}
+
 export interface World {
   stage: Stage;
   phase: 'front' | 'mid' | 'back' | 'boss' | 'won' | 'lost';
@@ -123,6 +145,7 @@ export interface World {
   foeShots: Shot[];
   foes: Foe[];
   covers: Cover[];
+  walls: Ice[];
   /** 吹いている風。warn が残っている間は合図だけ */
   wind: { push: number; warn: number; left: number } | null;
   /** かみなりの列。warn が 0 になると落ち、left の間続く */
@@ -132,6 +155,7 @@ export interface World {
   /** 今の場面の表で、次に出す行 */
   nextSpawn: number;
   nextCover: number;
+  nextWall: number;
   nextGust: number;
   /** たまごを最後に出した場面 */
   eggShownIn: 'front' | 'back' | null;
@@ -149,6 +173,7 @@ export interface GameEvent {
   type:
     | 'pop'
     | 'poof'
+    | 'crack'
     | 'fruit'
     | 'hurt'
     | 'egg'

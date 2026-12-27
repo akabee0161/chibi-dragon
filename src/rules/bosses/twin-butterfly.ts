@@ -1,5 +1,6 @@
 /** 双子の大きなチョウ。左右に 1 匹ずついて、交代で撃つ */
 import { WIDTH } from '../foes';
+import type { BossId } from '../types';
 import { WARN_SECONDS, change, degrees, drift } from './moves';
 import type { Boss } from './types';
 
@@ -13,10 +14,10 @@ const ALONE_SECONDS = 1.3;
 const START_SECONDS = 0.5;
 const SPREAD = 12;
 
-export const twinButterfly: Boss = {
-  homeY: 85,
-  starts: [70, WIDTH - 70],
-  move(foe, _dragon, dt, acts) {
+/** 左右の 2 匹が、交代で合図を出して 2 発ずつ撃つ動き */
+export const takeTurns =
+  (kind: BossId): Boss['move'] =>
+  (foe, _dragon, dt, acts) => {
     const onLeft = foe.homeX < WIDTH / 2;
     drift(foe, onLeft ? LEFT : RIGHT, dt);
     if (foe.mode === 'warn') {
@@ -25,7 +26,7 @@ export const twinButterfly: Boss = {
       change(foe, 'move');
       return;
     }
-    const alone = acts.count('twin-butterfly') === 1;
+    const alone = acts.count(kind) === 1;
     const turn = foe.age / TURN_SECONDS;
     const myTurn = (Math.floor(turn) % 2 === 0) === onLeft;
     const ready = alone
@@ -34,5 +35,10 @@ export const twinButterfly: Boss = {
     if (!ready) return;
     change(foe, 'warn', 'warn');
     acts.warn();
-  },
+  };
+
+export const twinButterfly: Boss = {
+  homeY: 85,
+  starts: [70, WIDTH - 70],
+  move: takeTurns('twin-butterfly'),
 };
