@@ -93,7 +93,7 @@ async function boot(home: HTMLElement): Promise<void> {
     if (MENUS.has(flow.screen)) sound.bgm('title');
     else if (flow.screen === 'clear') sound.bgm('clear');
     else if (flow.screen === 'over' || !world || world.beaten !== null) sound.bgm(null);
-    else sound.bgm(world.phase === 'boss' ? 'boss' : 'forest');
+    else sound.bgm(world.phase === 'boss' ? 'boss' : world.stage.scene);
     sound.resume();
   };
 

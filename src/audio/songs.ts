@@ -68,6 +68,73 @@ R [bd ch sd ch bd bd sd ch]7 bd ch sd sd lt lt ht sd
 R [bd ch ch ch sd ch ch ch]7 bd ch sd ch bd sd lt lt
 `;
 
+/** 雲。ヘ長調、ふわふわした 3 拍子、24 小節 */
+const cloud = `
+; メロディ（フルート。17 小節目からはビブラフォンも重なる）
+A t108 L @73 v15 p66 q7 o5 l8
+A >c2<a4 >d4.c<a4 b-2>d4< >c2.< a4b->cd4< >c4<a4f4 g4.ab-4 g2r4
+A >c2<a4 >d4.c<a4 b-2>d4< >c2.< a4b->cf4< >d4c4<a4 b-4.ag4 f2r4
+A >d2f4< >e4.dc4< >c2e4< >d2.< b-4>d4<b-4 g4.ab-4 a2. g2r4
+; ふわふわ上下する分散和音（ナイロンギター）
+B @24 v13 p46 q8 o3 l8
+B fa>cfc<a dfa>d<af <b->dfb-fd ceg>c<ge fa>cfc<a dfa>d<af gb->dgd<b- cegb-ge
+B fa>cfc<a dfa>d<af <b->dfb-fd ceg>c<ge fa>cfc<a dfa>d<af cegb-ge fa>cfc<a
+B <b->dfb-fd ceg>c<ge <a>ceaec dfa>d<af gb->dgd<b- cegb-ge fa>cfc<a cegb-ge
+; 2 拍目と 3 拍目の和音（エレクトリックピアノ）
+C1 @4 v12 p40 q5 o4 l4
+C1 raa raa rb-b- rgg raa raa rb-b- rb-b-
+C1 raa raa rb-b- rgg raa raa rb-b- raa
+C1 rb-b- rgg raa raa rb-b- rb-b- raa rb-b-
+C2 @4 v12 p84 q5 o4 l4
+C2 rff rff rff ree rff rff rdd ree
+C2 rff rff rff ree rff rff ree rff
+C2 rff ree ree rff rdd ree rff ree
+; ベース
+D @34 v14 p62 q7 o2 l4
+D f2>c4< d2a4 <b-2>f4 c2g4 f2>c4< d2a4 g2>d4< c2g4
+D f2>c4< d2a4 <b-2>f4 c2g4 f2>c4< d2a4 c2g4 f2>c4<
+D <b-2>f4 c2g4 <a2>e4 d2a4 g2>d4< c2g4 f2>c4< c2g4
+; 雲の間で光る音（ビブラフォン）
+E @11 v13 p92 o5 l8
+E r2. r2. r2. rcegr4 r2. r2. r2. rceb-r4
+E r2. r2. r2. rcegr4 r2. r2. r2. rfa>c<r4
+E f2b-4 g2.  e2a4 f2.  d2g4 e2. f2. rceb-r4
+R v11 p64 l4
+R [bd ch ch]23 bd ch8 ch8 ch
+`;
+
+/** 嵐。イ短調、休まず前へ進む感じ、24 小節 */
+const storm = `
+; メロディ（のこぎり波。17 小節目からはフルート）
+A t138 L @81 v14 p68 q6 o4 l8
+A a4.b>c4<a4 b4.ag4d4 f4.ga4>c4< b2.r4 >c4.de4c4< >d4.c<b4g4 a4f4g+4b4 a2.r4
+A a4.b>c4<a4 b4.ag4d4 f4.ga4>c4< b4r4g+4b4 >e4.dc4e4< >d4.ef4d4< >c4<a4b4g+4 a2.r4
+A @73 v15 q7 >>c2<a2 b2>d2< >e2.d4 c2<a2 >d4.c<a4f4 >c4.<ba4e4 g+4b4>d4<b4 >e2<b4g+4<
+; 雨のように続く音（ナイロンギター）
+B @24 v14 p44 q6 o3 l8
+B [a>cec<]2 [gb>d<b]2 [fa>c<a]2 [eg+bg+]2 [a>cec<]2 [gb>d<b]2 fa>c<aeg+bg+ [a>cec<]2
+B [a>cec<]2 [gb>d<b]2 [fa>c<a]2 [eg+bg+]2 [a>cec<]2 [gb>d<b]2 fa>c<aeg+bg+ [a>cec<]2
+B [fa>c<a]2 [gb>d<b]2 [cege]2 [a>cec<]2 [dfaf]2 [a>cec<]2 [eg+bg+]2 [eg+bg+]2
+; うすい和音（オルガン）
+C1 @19 v10 p36 o4
+C1 c1 <b1> c1 <b1> c1 <b1> c2<b2> c1
+C1 c1 <b1> c1 <b1> c1 <b1> c2<b2> c1
+C1 c1 <b1> e1 c1 d1 c1 <b1> <b1>
+C2 @19 v10 p92 o4
+C2 e1 d1 f1 e1 e1 d1 f2e2 e1
+C2 e1 d1 f1 e1 e1 d1 f2e2 e1
+C2 f1 d1 g1 e1 f1 e1 e1 e1
+; 前へ走るベース
+D @34 v14 p62 q6 o2 l8
+D <a4aaa4>a<a> <g4ggg4>g<g> f4fff4>f<f e4eee4>e<e <a4aaa4>a<a> <g4ggg4>g<g> f4ffe4ee <a4aaa4>a<a>
+D <a4aaa4>a<a> <g4ggg4>g<g> f4fff4>f<f e4eee4>e<e <a4aaa4>a<a> <g4ggg4>g<g> f4ffe4ee <a4aaa4>a<a>
+D f4fff4>f<f <g4ggg4>g<g> c4ccc4>c<c <a4aaa4>a<a> d4ddd4>d<d <a4aaa4>a<a> e4eee4>e<e e4eee4>e<e
+R v13 p64 l8
+R [bd ch sd ch bd bd sd ch]7 bd ch sd ch lt lt sd sd
+R [bd ch sd ch bd bd sd ch]7 bd ch sd ch sd lt lt ht
+R [bd ch ch ch sd ch ch ch]6 bd ch sd ch bd ch sd ch bd sd lt lt sd sd ht ht
+`;
+
 /** ボス。ホ短調、低い音で急ぐ感じ、16 小節 */
 const boss = `
 ; メロディ（のこぎり波）
@@ -111,7 +178,7 @@ R v14 p64 l8
 R bd4 sd4 bd bd sd4 bd4 sd4 bd bd sd4 bd4 sd4 bd bd sd sd bd4 bd bd cy2
 `;
 
-export const SONGS = { title, forest, boss, clear };
+export const SONGS = { title, forest, cloud, storm, boss, clear };
 export type SongId = keyof typeof SONGS;
 
 /** 効果音は、全部で同時に 4 音まで */
@@ -130,6 +197,12 @@ export const EFFECTS = {
   hurt: 'R t180 v15 p64 l16 sd lt r8\nA @34 v15 p64 o3 l16 a e c8\nA1 @81 v15 p64 o4 l16 a e c8',
   /** 大きな攻撃の合図 */
   warn: 'A t160 @6 v15 p64 o5 l16 e r e r e8\nA1 @81 v15 p64 o4 l16 b- r b- r b-8',
+  /** 雲が消えた。やわらかく抜ける音 */
+  poof: 'A t200 @73 v15 p64 o5 l32 e g >c< a16\nR v13 p64 l16 ch ch r8',
+  /** 風が吹く。上がって下がる笛の音 */
+  wind: 'A t150 @73 v15 p64 o5 l32 c d e f g a b >c d c< b a g f e d c8\nR v13 p64 l8 ch oh r4 ch',
+  /** かみなりが落ちた。はじける音と、低くひびく音 */
+  thunder: 'R t170 v15 p64 l16 cy lt r8 lt8 r4\nA @81 v15 p64 o3 l32 b f e- c <a e- c8 r8 r4',
   /** やられた。ゆっくり下がる */
   lost: 'A t120 @73 v15 p64 o5 l8 g f+ f e4\nA1 @11 v14 p64 o4 l8 b b- a g+4',
 };
