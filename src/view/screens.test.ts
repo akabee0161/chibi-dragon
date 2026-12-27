@@ -111,3 +111,37 @@ it('最後のステージのクリアでは、「つぎへ」を出さない', (
   screens.show({ ...start(EMPTY), screen: 'clear', stage: 3 });
   expect(labels()).toEqual(['もういちど', 'おうちへ']);
 });
+
+describe('続けて 2 回押したとき', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['performance'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('2 回目は、入れ替わったばかりの選ぶ画面には効かない', () => {
+    const { show, press, actions } = setUp();
+    show('title');
+    show('stages');
+    press('もり');
+    expect(actions).toEqual([]);
+    vi.advanceTimersByTime(400);
+    press('もり');
+    expect(actions).toEqual([{ stage: 1 }]);
+  });
+
+  it('同じ画面を作り直しただけなら、すぐ押せる', () => {
+    const { show, press, actions } = setUp();
+    show('title');
+    show('friends');
+    vi.advanceTimersByTime(400);
+    show('friends');
+    press('しゅっぱつ');
+    expect(actions).toEqual(['go']);
+  });
+
+  it('遊びの画面には、すぐ効く', () => {
+    const { show, press, actions } = setUp();
+    show('stages');
+    show('play');
+    press('とめる');
+    expect(actions).toEqual(['pause']);
+  });
+});

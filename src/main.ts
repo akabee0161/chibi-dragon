@@ -3,7 +3,7 @@ import { Application } from 'pixi.js';
 import { EFFECTS, type EffectId } from './audio/songs';
 import { createSound } from './audio/sound';
 import { stepSeconds } from './clock';
-import { type Action, type Flow, type Screen, next, start } from './flow';
+import { type Action, type Flow, MENUS, next, start } from './flow';
 import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
 import type { GameEvent, World } from './rules/types';
@@ -19,8 +19,6 @@ import { createStageView } from './view/stage-view';
 const GUIDE_MOVE = 20;
 /** 読み込みを待つ長さ */
 const LOADING_LIMIT_MS = 20_000;
-/** 遊んでいない画面 */
-const MENUS: ReadonlySet<Screen> = new Set(['title', 'erase', 'stages', 'friends']);
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('#app がありません');

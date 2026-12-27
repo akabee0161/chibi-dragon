@@ -88,6 +88,8 @@ export interface Foe extends Drop {
   beat: number;
   /** 今の動きで撃った回数 */
   shots: number;
+  /** 雲から出たばかりで、触れても当たらない残りの秒数 */
+  gentle: number;
 }
 
 export interface Cover extends Drop {

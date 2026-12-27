@@ -11,7 +11,11 @@ const at = (screen: Screen, changes: Partial<Flow> = {}): Flow => ({
   screen,
   ...changes,
 });
-const fed = { carry: { fruits: 9, friends: ['bird' as const] }, team: ['bird' as const] };
+const fed = {
+  carry: { fruits: 9, friends: ['bird' as const] },
+  team: ['bird' as const],
+  beaten: null,
+};
 
 it('題から始まり、ステージを選ぶと遊べる', () => {
   expect(start(EMPTY).screen).toBe('title');
@@ -123,13 +127,19 @@ describe('進み具合', () => {
     expect(won(2, 1)).toBe(2);
   });
 
+  it('ボスを倒した後なら、クリアの画面が出る前に止めても、クリアしたことになる', () => {
+    const pause = next(at('play', { stage: 2 }), 'pause', { ...fed, beaten: 0.2 });
+    expect(pause.save).toMatchObject({ cleared: 2, fruits: 20 });
+    expect(go(pause, 'home', { stage: 3 })).toMatchObject({ screen: 'play', stage: 3 });
+  });
+
   it('やられても、クリアしたことにはならない', () => {
     expect(next(at('play', { stage: 2 }), 'lost', fed).save.cleared).toBe(1);
   });
 
   it('やられたら、入れ替わった組のままやり直す', () => {
     const team: FriendId[] = ['squirrel', 'sheep'];
-    const result = { carry: { fruits: 25, friends: ALL }, team };
+    const result = { carry: { fruits: 25, friends: ALL }, team, beaten: null };
     const over = next(at('play', { stage: 3, team: ['bird', 'sheep'] }), 'lost', result);
     expect(next(over, 'again')).toMatchObject({
       screen: 'play',

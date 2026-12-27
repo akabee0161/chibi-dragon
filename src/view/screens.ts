@@ -1,5 +1,5 @@
 /** HTML で出す物。題・ボタン・指の案内・エラーの知らせ */
-import { type Action, type Flow, STAGE_COUNT, type Screen } from '../flow';
+import { type Action, type Flow, MENUS, STAGE_COUNT, type Screen } from '../flow';
 import { friendList, stageList } from './pick-screens';
 
 export interface Screens {
@@ -102,7 +102,15 @@ function buttonOf({ label, icon: name, small }: Omit<Choice, 'action'>, press: (
   return button;
 }
 
-export function createScreens(root: HTMLElement, on: (action: Action) => void): Screens {
+/** 選ぶ画面に入れ替わってから、押せるようになるまで。続けて押した 2 回目を、次の画面に効かせない */
+const SETTLE_MS = 300;
+
+export function createScreens(root: HTMLElement, act: (action: Action) => void): Screens {
+  let shown: Screen | null = null;
+  let readyAt = 0;
+  const on = (action: Action) => {
+    if (performance.now() >= readyAt) act(action);
+  };
   const page = (name: string, heading: string, buttons: HTMLElement[]) => {
     root.dataset.screen = name;
     root.replaceChildren();
@@ -119,6 +127,10 @@ export function createScreens(root: HTMLElement, on: (action: Action) => void): 
   return {
     show(flow) {
       const { screen } = flow;
+      if (shown && shown !== screen) {
+        readyAt = MENUS.has(screen) ? performance.now() + SETTLE_MS : 0;
+      }
+      shown = screen;
       const focused = root.contains(document.activeElement)
         ? document.activeElement?.getAttribute('aria-label')
         : null;

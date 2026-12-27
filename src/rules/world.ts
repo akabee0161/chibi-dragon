@@ -107,6 +107,7 @@ export function addFoe(
     homeX: x,
     beat: 0,
     shots: 0,
+    gentle: 0,
   };
   world.foes.push(foe);
   return foe;
@@ -243,11 +244,17 @@ function defeat(world: World, foe: Foe, events: GameEvent[]): void {
   }
 }
 
+/** 雲に重なっていた主人公が、出てきた敵から離れる間 */
+const GENTLE_SECONDS = 0.5;
+
 /** 消えた雲から、中の物を出す */
 function open(world: World, { x, y, hides }: Cover, events: GameEvent[]): void {
   events.push({ type: 'poof', x, y });
   if (hides === 'fruit') world.fruits.push({ x, y });
-  else if (hides) addFoe(world, hides, x, 'down', (y - START_Y) / FOES[hides].speed);
+  else if (hides) {
+    const foe = addFoe(world, hides, x, 'down', (y - START_Y) / FOES[hides].speed);
+    foe.gentle = GENTLE_SECONDS;
+  }
 }
 
 function hatch(world: World, egg: Drop, events: GameEvent[]): void {
@@ -288,7 +295,7 @@ function getHurt(world: World, events: GameEvent[]): void {
     near(thing, dragon, thing.radius + DRAGON_RADIUS);
   const shot = world.foeShots.find(touches);
   const struck = boltTouches(world, dragon.x, DRAGON_RADIUS);
-  if (!shot && !struck && !world.foes.some(touches)) return;
+  if (!shot && !struck && !world.foes.some((foe) => foe.gentle <= 0 && touches(foe))) return;
   world.foeShots = world.foeShots.filter((other) => other !== shot);
   dragon.hearts -= 1;
   dragon.safe = SAFE_SECONDS;
@@ -372,6 +379,7 @@ export function step(world: World, move: Move, dt: number): GameEvent[] {
   appear(world, events);
   appearCovers(world);
   if (world.beaten === null) fire(world, dt);
+  for (const foe of world.foes) foe.gentle = Math.max(0, foe.gentle - dt);
   advance(world, dt, events);
   burn(world, events);
   for (const cover of takeOpened(world)) open(world, cover, events);

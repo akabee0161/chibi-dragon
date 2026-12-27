@@ -1,8 +1,12 @@
 /** 画面の切り替わりと、進み具合・選んだステージ・連れて行く仲間 */
+import { fruitsAfterClear } from './rules/growth';
 import type { Carry, FriendId } from './rules/types';
 import { EMPTY, type Save } from './save';
 
 export type Screen = 'title' | 'erase' | 'stages' | 'friends' | 'play' | 'pause' | 'over' | 'clear';
+
+/** 遊びの外の、選ぶ画面 */
+export const MENUS: ReadonlySet<Screen> = new Set(['title', 'erase', 'stages', 'friends']);
 
 type Word =
   | 'start'
@@ -31,6 +35,8 @@ export interface Flow {
 export interface Result {
   carry: Carry;
   team: FriendId[];
+  /** ボスを倒してからの秒数。まだなら null */
+  beaten: number | null;
 }
 
 export const STAGE_COUNT = 3;
@@ -73,11 +79,14 @@ function toggle(flow: Flow, friend: FriendId): Flow {
   return { ...flow, team };
 }
 
-function bringBack(flow: Flow, action: Word, { carry, team }: Result): Flow {
-  const cleared = action === 'won' ? Math.max(flow.save.cleared, flow.stage) : flow.save.cleared;
+/** ボスを倒した後なら、クリアの画面が出る前に離れても、クリアしたことにする */
+function bringBack(flow: Flow, action: Word, { carry, team, beaten }: Result): Flow {
+  const won = action === 'won' || beaten !== null;
+  const cleared = won ? Math.max(flow.save.cleared, flow.stage) : flow.save.cleared;
+  const fruits = beaten === null ? carry.fruits : fruitsAfterClear(carry.fruits, flow.stage);
   return {
     ...flow,
-    save: { cleared, fruits: carry.fruits, friends: [...carry.friends] },
+    save: { cleared, fruits, friends: [...carry.friends] },
     team: [...team],
   };
 }

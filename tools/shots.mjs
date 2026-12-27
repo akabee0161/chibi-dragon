@@ -3,7 +3,12 @@
 const SIZES = { phone: [390, 844], small: [360, 640], wide: [1280, 800] };
 
 /** ボタンを押す */
-const press = (page, label) => page.click(`button[aria-label="${label}"]`);
+/** 選ぶ画面は、入れ替わってから 0.3 秒は押せない（src/view/screens.ts の SETTLE_MS） */
+const press = async (page, label) => {
+  await page.waitForSelector(`button[aria-label="${label}"]`);
+  await page.waitForTimeout(350);
+  await page.click(`button[aria-label="${label}"]`);
+};
 
 /** 題から、ステージを選んで始める */
 const begin = async (page, place = 'もり') => {

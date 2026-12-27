@@ -65,6 +65,25 @@ describe('雲', () => {
     expect(world.foes[0]?.y).toBeGreaterThan(y + 40);
   });
 
+  it('雲に重なっていても、出てきた敵にすぐには当たらない', () => {
+    const world = cloudOf('bee');
+    run(world, 2);
+    const y = world.covers[0]?.y ?? 0;
+    Object.assign(world.dragon, { x: 60, y: y + 15 });
+    for (let i = 0; i < 3; i++) hit(world, 60, y);
+    const events = run(world, 0.4, () => {
+      const foe = world.foes[0];
+      if (foe) world.dragon.y = foe.y;
+    });
+    expect(count(events, 'poof')).toBe(1);
+    expect(count(events, 'hurt')).toBe(0);
+    const later = run(world, 0.4, () => {
+      const foe = world.foes[0];
+      if (foe) world.dragon.y = foe.y;
+    });
+    expect(count(later, 'hurt')).toBe(1);
+  });
+
   it('撃たなくても、y 200 まで下りると中の物が出る', () => {
     const world = cloudOf('bee');
     const events = run(world, 8, () => {
