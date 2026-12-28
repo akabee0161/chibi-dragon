@@ -46,6 +46,15 @@ export function loadSave(storage: () => Storage): Save {
   }
 }
 
+/** 残っている文字そのもの。別のタブが書き換えたかを知るために比べる。読めなければ null */
+export function savedText(storage: () => Storage): string | null {
+  try {
+    return storage().getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function writeSave(storage: () => Storage, save: Save): void {
   try {
     storage().setItem(KEY, JSON.stringify(save));

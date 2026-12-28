@@ -1,7 +1,7 @@
 import { openStages } from './flow';
 import type { GameEvent } from './rules/types';
 import { createWorld, step } from './rules/world';
-import { EMPTY, loadSave, writeSave } from './save';
+import { EMPTY, loadSave, savedText, writeSave } from './save';
 import { STAGES } from './stages';
 
 const KEY = 'chibi-dragon:save:v1';
@@ -84,4 +84,19 @@ it('ステージ 3 までの古い保存で、木の実と仲間 3 匹が残り�
   const save = loadSave(having(text));
   expect(save).toEqual(JSON.parse(text));
   expect(openStages(save)).toBe(4);
+});
+
+it('残っている文字を読める。別のタブが書くと変わり、読めないブラウザでは null', () => {
+  const storage = having();
+  expect(savedText(storage)).toBeNull();
+  writeSave(storage, EMPTY);
+  const own = savedText(storage);
+  expect(savedText(storage)).toBe(own);
+  writeSave(storage, { ...EMPTY, cleared: 1 });
+  expect(savedText(storage)).not.toBe(own);
+  expect(
+    savedText(() => {
+      throw new Error('denied');
+    }),
+  ).toBeNull();
 });

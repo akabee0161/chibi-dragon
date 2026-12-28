@@ -8,7 +8,7 @@ import { createInput } from './input';
 import { HEIGHT, WIDTH } from './rules/foes';
 import type { GameEvent, World } from './rules/types';
 import { createWorld, step } from './rules/world';
-import { loadSave, writeSave } from './save';
+import { loadSave, savedText, writeSave } from './save';
 import { STAGES } from './stages';
 import './style.css';
 import { loadArt } from './view/assets';
@@ -39,6 +39,8 @@ const screens = createScreens(overlay, (action) => {
 });
 const storage = () => localStorage;
 let flow: Flow = start(loadSave(storage));
+/** このタブが最後に読んだか書いた記録 */
+let known = savedText(storage);
 let world: World | null = null;
 /** 押すと動くことが分かるまでの残り。0 になったら案内を出さない */
 let guideLeft = GUIDE_MOVE;
@@ -70,7 +72,10 @@ async function boot(home: HTMLElement): Promise<void> {
     const before = flow;
     flow = next(flow, action, world ?? undefined);
     if (flow === before) return;
-    if (flow.save !== before.save) writeSave(storage, flow.save);
+    if (flow.save !== before.save) {
+      writeSave(storage, flow.save);
+      known = savedText(storage);
+    }
     input.reset();
     if (MENUS.has(flow.screen)) world = null;
     // 再開のときだけは、前の世界の続きから
@@ -145,9 +150,23 @@ async function boot(home: HTMLElement): Promise<void> {
     app.render();
   };
 
+  /** 別のタブが記録を変えていたら、読み直して題へ戻る。古い記録で上書きしないため */
+  const catchUp = () => {
+    const text = savedText(storage);
+    if (text === known) return;
+    known = text;
+    flow = start(loadSave(storage));
+    world = null;
+    input.reset();
+    showScreen();
+    playMusic();
+  };
+  window.addEventListener('storage', catchUp);
+
   // 裏に回ったら止める。戻っても、自分では再開しない
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) act('pause');
+    else catchUp();
   });
 
   if (new URLSearchParams(location.search).has('debug')) {
