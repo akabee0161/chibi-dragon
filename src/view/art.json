@@ -1,0 +1,422 @@
+{
+  "dragon-back-1": {
+    "file": "dragon-back-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 4
+  },
+  "dragon-front-1": {
+    "file": "dragon-front-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 4
+  },
+  "dragon-dizzy-1": {
+    "file": "dragon-dizzy-1.png",
+    "w": 40,
+    "h": 40,
+    "frames": 1
+  },
+  "dragon-back-2": {
+    "file": "dragon-back-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "dragon-front-2": {
+    "file": "dragon-front-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "dragon-dizzy-2": {
+    "file": "dragon-dizzy-2.png",
+    "w": 56,
+    "h": 52,
+    "frames": 1
+  },
+  "dragon-back-3": {
+    "file": "dragon-back-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 4
+  },
+  "dragon-front-3": {
+    "file": "dragon-front-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 4
+  },
+  "dragon-dizzy-3": {
+    "file": "dragon-dizzy-3.png",
+    "w": 76,
+    "h": 68,
+    "frames": 1
+  },
+  "bee": {
+    "file": "bee.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "bee-shooter": {
+    "file": "bee-shooter.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "big-bee": {
+    "file": "big-bee.png",
+    "w": 56,
+    "h": 56,
+    "frames": 2
+  },
+  "beetle": {
+    "file": "beetle.png",
+    "w": 88,
+    "h": 80,
+    "frames": 4
+  },
+  "egg": {
+    "file": "egg.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "fruit": {
+    "file": "fruit.png",
+    "w": 14,
+    "h": 14,
+    "frames": 1
+  },
+  "big-fruit": {
+    "file": "big-fruit.png",
+    "w": 28,
+    "h": 28,
+    "frames": 1
+  },
+  "fire-1": {
+    "file": "fire-1.png",
+    "w": 8,
+    "h": 10,
+    "frames": 1
+  },
+  "fire-2": {
+    "file": "fire-2.png",
+    "w": 10,
+    "h": 12,
+    "frames": 1
+  },
+  "fire-3": {
+    "file": "fire-3.png",
+    "w": 12,
+    "h": 14,
+    "frames": 1
+  },
+  "foe-shot": {
+    "file": "foe-shot.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "heart": {
+    "file": "heart.png",
+    "w": 14,
+    "h": 14,
+    "frames": 2
+  },
+  "star": {
+    "file": "star.png",
+    "w": 12,
+    "h": 12,
+    "frames": 1
+  },
+  "forest-far": {
+    "file": "forest-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "forest-near": {
+    "file": "forest-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "dragonfly-back": {
+    "file": "dragonfly-back.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "dragonfly-front": {
+    "file": "dragonfly-front.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "hummingbird-back": {
+    "file": "hummingbird-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "hummingbird-front": {
+    "file": "hummingbird-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "needle": {
+    "file": "needle.png",
+    "w": 6,
+    "h": 14,
+    "frames": 1
+  },
+  "nectar": {
+    "file": "nectar.png",
+    "w": 8,
+    "h": 8,
+    "frames": 1
+  },
+  "bird-back": {
+    "file": "bird-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "bird-front": {
+    "file": "bird-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "feather": {
+    "file": "feather.png",
+    "w": 8,
+    "h": 10,
+    "frames": 1
+  },
+  "ladybug-back": {
+    "file": "ladybug-back.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "ladybug-front": {
+    "file": "ladybug-front.png",
+    "w": 24,
+    "h": 24,
+    "frames": 2
+  },
+  "firefly-back": {
+    "file": "firefly-back.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "firefly-front": {
+    "file": "firefly-front.png",
+    "w": 24,
+    "h": 28,
+    "frames": 2
+  },
+  "petal": {
+    "file": "petal.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "glow": {
+    "file": "glow.png",
+    "w": 10,
+    "h": 10,
+    "frames": 2
+  },
+  "cloud-bit": {
+    "file": "cloud-bit.png",
+    "w": 10,
+    "h": 10,
+    "frames": 1
+  },
+  "butterfly": {
+    "file": "butterfly.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "twin-butterfly": {
+    "file": "twin-butterfly.png",
+    "w": 48,
+    "h": 40,
+    "frames": 4
+  },
+  "cover": {
+    "file": "cover.png",
+    "w": 48,
+    "h": 36,
+    "frames": 2
+  },
+  "swan": {
+    "file": "swan.png",
+    "w": 96,
+    "h": 72,
+    "frames": 4
+  },
+  "swan-fly": {
+    "file": "swan-fly.png",
+    "w": 96,
+    "h": 72,
+    "frames": 2
+  },
+  "swan-feather": {
+    "file": "swan-feather.png",
+    "w": 12,
+    "h": 18,
+    "frames": 1
+  },
+  "cloud-far": {
+    "file": "cloud-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "cloud-near": {
+    "file": "cloud-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "bat": {
+    "file": "bat.png",
+    "w": 26,
+    "h": 20,
+    "frames": 2
+  },
+  "big-bat": {
+    "file": "big-bat.png",
+    "w": 64,
+    "h": 48,
+    "frames": 4
+  },
+  "eagle-owl": {
+    "file": "eagle-owl.png",
+    "w": 88,
+    "h": 80,
+    "frames": 4
+  },
+  "bolt": {
+    "file": "bolt.png",
+    "w": 40,
+    "h": 71,
+    "frames": 2
+  },
+  "wind-arrow": {
+    "file": "wind-arrow.png",
+    "w": 24,
+    "h": 16,
+    "frames": 1
+  },
+  "storm-far": {
+    "file": "storm-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "storm-near": {
+    "file": "storm-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "longtail": {
+    "file": "longtail.png",
+    "w": 22,
+    "h": 20,
+    "frames": 2
+  },
+  "longtail-pair": {
+    "file": "longtail-pair.png",
+    "w": 34,
+    "h": 24,
+    "frames": 2
+  },
+  "big-longtail": {
+    "file": "big-longtail.png",
+    "w": 64,
+    "h": 56,
+    "frames": 4
+  },
+  "mid-longtail": {
+    "file": "mid-longtail.png",
+    "w": 44,
+    "h": 38,
+    "frames": 4
+  },
+  "ice-eagle": {
+    "file": "ice-eagle.png",
+    "w": 104,
+    "h": 80,
+    "frames": 4
+  },
+  "ice": {
+    "file": "ice.png",
+    "w": 40,
+    "h": 32,
+    "frames": 2
+  },
+  "snow-far": {
+    "file": "snow-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "snow-near": {
+    "file": "snow-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "swallow": {
+    "file": "swallow.png",
+    "w": 28,
+    "h": 24,
+    "frames": 2
+  },
+  "dark-dragon": {
+    "file": "dark-dragon.png",
+    "w": 56,
+    "h": 52,
+    "frames": 4
+  },
+  "night-dragon": {
+    "file": "night-dragon.png",
+    "w": 128,
+    "h": 104,
+    "frames": 4
+  },
+  "night-dragon-happy": {
+    "file": "night-dragon-happy.png",
+    "w": 128,
+    "h": 104,
+    "frames": 2
+  },
+  "flame": {
+    "file": "flame.png",
+    "w": 100,
+    "h": 71,
+    "frames": 2
+  },
+  "star-far": {
+    "file": "star-far.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  },
+  "star-near": {
+    "file": "star-near.png",
+    "w": 240,
+    "h": 426,
+    "frames": 1
+  }
+}

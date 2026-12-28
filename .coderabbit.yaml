@@ -1,0 +1,17 @@
+# 組織の画面（Organization UI）の設定を引き継ぎ、ここではレビューから外すパスだけを足す。
+# inheritance が無いと、このファイルだけが使われ、画面の設定（日本語・CHILL など）が効かなくなる。
+inheritance: true
+reviews:
+  path_filters:
+    # FM 音源のコピー。本体のリポジトリで直すので、ここでは直さない
+    - "!src/mml-fm-audio/**"
+    # 絵を点で描くスクリプトと、そこから書き出す表。できた絵を見て直す
+    - "!tools/art/draw_*.py"
+    - "!src/view/art.json"
+    # 見本の絵と、書いた時点の設計・計画の記録
+    - "!docs/prototype/**"
+    - "!docs/superpowers/**"
+    # ほかの作者のライセンス文
+    - "!public/*.txt"
+    # CI と同じ npm で作るロックファイル（手で書かない）
+    - "!package-lock.json"

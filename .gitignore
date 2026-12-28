@@ -1,0 +1,10 @@
+node_modules/
+out/
+out-trial/
+tools/out/
+.wrangler/
+.superpowers/
+.venv/
+__pycache__/
+*.log
+.DS_Store
