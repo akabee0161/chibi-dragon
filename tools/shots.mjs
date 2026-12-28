@@ -498,6 +498,8 @@ export const SCRIPTS = {
   star: { before: withSave(FOUR), play: starTour },
   picks: { before: withSave(ALL), play: picks },
   picksSmall: { width: 360, height: 640, before: withSave(ALL), play: picks },
+  /** 横に向けたスマホ */
+  picksLow: { width: 568, height: 320, before: withSave(ALL), play: picks },
   /** 初めての子には、まだ行けない所が見える */
   locked: {
     async play(page, shoot) {
@@ -537,6 +539,39 @@ export const SCRIPTS = {
         complain(`消えていません: ${JSON.stringify(erased)}`);
       }
       console.log('keep: 確かめました');
+    },
+  },
+  /** 別のタブが記録を変えたら、古い記録で上書きせず、読み直して題へ戻る */
+  tabs: {
+    before: withSaveOnce({ cleared: 1, fruits: 13, friends: ['bird'] }),
+    async play(page, _shoot, complain) {
+      const change = (save) =>
+        page.evaluate((text) => {
+          localStorage.setItem('chibi-dragon:save:v1', text);
+        }, JSON.stringify(save));
+      const check = async (name, cleared) => {
+        const { screen, save } = await page.evaluate(() => window.game.flow());
+        const stored = await page.evaluate(() =>
+          JSON.parse(localStorage.getItem('chibi-dragon:save:v1')),
+        );
+        if (screen !== 'title') complain(`${name}: 題に戻りません: ${screen}`);
+        if (save.cleared !== cleared || stored.cleared !== cleared) {
+          complain(`${name}: 記録が違います: ${save.cleared}・${stored.cleared}`);
+        }
+      };
+      await begin(page);
+      await setHidden(page, true);
+      await setHidden(page, false);
+      const own = await page.evaluate(() => window.game.flow().screen);
+      if (own !== 'pause') complain(`自分で残した記録なのに、止まった画面から動きました: ${own}`);
+      await setHidden(page, true);
+      await change({ cleared: 3, fruits: 47, friends: ['bird', 'ladybug', 'firefly'] });
+      await setHidden(page, false);
+      await check('戻ったとき', 3);
+      await change({ cleared: 0, fruits: 0, friends: [] });
+      await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage')));
+      await check('消されたとき', 0);
+      console.log('tabs: 確かめました');
     },
   },
   /** 保存を禁止したブラウザでも、遊べる */

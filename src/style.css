@@ -385,3 +385,31 @@ button svg {
   border-width: 0 2cqw 2cqw 0;
   transform: rotate(45deg);
 }
+
+/* 横に向けたスマホ。縦に積むと「もどる」が切れるので、左右の余った所まで使って横に並べる */
+@media (max-height: 480px) and (min-aspect-ratio: 3 / 2) {
+  [data-screen="stages"],
+  [data-screen="friends"] {
+    inset: 0 -90cqw;
+  }
+
+  .places,
+  .friends,
+  .friends:has(:nth-child(4)) {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 3cqw;
+  }
+
+  .places button,
+  .friends button,
+  .friends:has(:nth-child(4)) button {
+    min-height: max(44px, 27cqw);
+  }
+
+  [data-screen="stages"] .buttons,
+  [data-screen="friends"] .buttons {
+    flex-direction: row;
+  }
+}

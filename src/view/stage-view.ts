@@ -2,11 +2,11 @@
 import type { Flow } from '../flow';
 import { BOSSES, isBoss } from '../rules/bosses';
 import { SWAN_BAND, swanFacing } from '../rules/bosses/swan';
-import { HEIGHT, WIDTH } from '../rules/foes';
+import { FOES, HEIGHT, WIDTH } from '../rules/foes';
 import { SLOTS, friendSpot } from '../rules/friends';
 import { type Look, levelOf, lookOf } from '../rules/growth';
 import type { Foe, FoeId, FriendId, GameEvent, Stage, World } from '../rules/types';
-import { GROW_SECONDS } from '../rules/world';
+import { DRAGON_RADIUS, GROW_SECONDS } from '../rules/world';
 import { STAGES } from '../stages';
 import type { Art, ArtName } from './assets';
 import { drawBolts, drawCover, drawFlames, drawIce, drawShadow, drawWind } from './hazards';
@@ -31,7 +31,8 @@ const BLINKS = 5;
 const ENDING = { x: 120, y: 178, seconds: 0.5 };
 /** 夜の大ドラゴンが飛ばす星。飾りの黄色い星と見分ける */
 const STAR_SHOT = 0xff9a8a;
-const LANE = { color: 0xe2453c, half: 34 };
+/** 突進の帯。帯の外なら当たらないように、カブトムシと主人公の半径を足した幅にする */
+const LANE = { color: 0xe2453c, half: FOES.beetle.radius + DRAGON_RADIUS };
 const SHOTS: Record<FriendId, ArtName> = {
   bird: 'feather',
   ladybug: 'petal',

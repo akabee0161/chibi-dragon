@@ -3,6 +3,7 @@
  * 使い方: npm run build && node tools/shot.mjs [台本の名前…]  → tools/out/<名前>.png
  */
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { SCRIPTS } from './shots.mjs';
@@ -14,7 +15,7 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const out = new URL('./out/', import.meta.url).pathname;
+const out = fileURLToPath(new URL('./out/', import.meta.url));
 mkdirSync(out, { recursive: true });
 const server = await preview({ preview: { port: 0 }, logLevel: 'error' });
 const url = `${server.resolvedUrls.local[0]}?debug`;

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 
 interface Entry {
@@ -82,7 +83,7 @@ const WANTED: Record<string, [number, number, number]> = {
   'forest-near': [240, 426, 1],
 };
 
-const root = new URL('../../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 function loadArtTable(): Record<string, Entry> {
   const path = `${root}src/view/art.json`;

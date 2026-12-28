@@ -51,7 +51,7 @@ export function drawFlames(paint: Painter, art: Art, { bolts }: World, time: num
       for (const edge of [from, from + wide - 3]) paint.box(edge, 0, 3, HEIGHT, DANGER, 0.9);
       continue;
     }
-    // 形の入れ替えは、1 秒に 3 回まで
+    // 2 つの形を行き来する。1 秒に 5 回替えるので、行って戻るのは 2.5 回（3 回まで）
     const image = art.flame[Math.floor(time * 5) % 2];
     for (let y = 0; y < HEIGHT; y += TILE) paint.put(image, x, y + TILE / 2);
   }
