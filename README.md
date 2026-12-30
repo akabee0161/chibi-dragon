@@ -1,84 +1,49 @@
-# ちびドラゴンの そらのぼり
+# ちびドラゴンの そらのぼり (chibi-dragon)
 
-5〜8 歳の子が、指 1 本で遊べる縦スクロールシューティング。スマホと PC のブラウザで動く。公開先は https://ankardo.com/play/chibi-dragon/ 。
+ちびドラゴンが火の玉を撃ちながら空をのぼる、縦スクロールのシューティングゲームです。木の実を食べて大きくなり、助けた仲間と一緒に、森から星空へと進みます。5〜8歳を対象にしています。
 
-ステージは、森・雲・嵐・雪山・星空の 5 つ。通しで 11〜12 分。
+*A vertical shooter for ages 5 to 8: a little dragon grows by eating fruit, rescues flying friends, and climbs from the forest to the stars. → [English README](README.en.md)*
+
+▶ [遊ぶ](https://ankardo.com/play/chibi-dragon/)（スマホの縦向き・PC。無料で、広告も登録もありません）
+
+<img src="https://ankardo.com/screenshots/chibi-dragon/02.png" width="280" alt="ちびドラゴンの そらのぼりの画面">
 
 ## 遊び方
 
-| 操作 | スマホ | PC |
-|---|---|---|
-| ちびドラゴンを動かす | 画面のどこかを押して、指をずらす | マウスで押したまま動かす |
-| 火の玉を出す | 自動で出る | 同じ |
-| 止める | 右上のボタン | 同じ |
+- 画面を押したまま指をずらすと、ちびドラゴンが動く。火の玉は自動で出る
+- 木の実を集めると、体が大きくなり、火の玉も強くなる
+- たまごを取ると仲間が増え、一緒に連れて行ける
+- ボスの大きな攻撃は、先に光る帯などで知らせる
 
-- 敵の中には、倒すと木の実を落とすものがいる。取って集めると、火の玉が強くなり、体も大きくなる
-- ハートは 3 つ。敵や弾に当たると 1 つ減り、2 秒間は当たらない。全部なくなると、同じステージを最初からやり直す。強さは、やり直しても残る
-- 途中のたまごを取ると、仲間が増える。連れて行けるのは 2 匹まで。3 匹目を助けると、先にいた仲間と入れ替わる
-- どのステージも、道中 → 中ボス → 道中 → ボス、の順に進む。ボスの大きな攻撃は、色や動きの合図で先に知らせる
-- ページが裏に回ると止まる。別のタブで進めたときは、読み直して題へ戻る。強さ・仲間・クリアしたステージは、ブラウザに保存する。題の画面の「はじめから」で消せる。保存を禁止したブラウザでも遊べるが、閉じると消える
+## 開発
 
-| ステージ | 仕掛け | 中ボス／ボス | 仲間になる子（撃ち方） |
-|---|---|---|---|
-| 1 もり | なし | 大きなはち／カブトムシ（突進） | ことり（細い弾をまっすぐ） |
-| 2 くも | 撃つと晴れる雲。中に敵や木の実がいる | 双子の大きなチョウ／大きなハクチョウ（羽を飛ばす・横切り） | テントウムシ（花の弾を広げる） |
-| 3 あらし | 矢印が出た向きに、風で流される | 大こうもり／王冠のミミズク（かみなり） | ホタル（敵を追う光の弾） |
-| 4 ゆきやま | 氷の壁。撃って通り道を開ける | 大きなシマエナガ（倒すと 2 羽に分かれる）／氷の大ワシ（吹雪・影の円に急降下） | トンボ（敵を突き抜ける弾） |
-| 5 ほしぞら | 前半は雲と風、後半は氷の壁と風 | 黒いちびドラゴン（動きを鏡のようにまねる）／夜の大ドラゴン（星の扇・太い炎） | ハチドリ（まわりを回って、敵の弾を消す） |
+TypeScript と PixiJS で書いています。Node.js の 22 系（22.22.2 以上）か、24.15 以上を使います。
 
-クリアすると次のステージが開く。「どこへ いく？」で、開いているステージを選べる。仲間が 3 匹になると、出発の前に連れて行く 2 匹を選ぶ。ステージ 5 をクリアすると、最後の場面が流れる（押すととばせる）。
-
-## 動かし方
-
-Node.js 24.15 以上で動かす（使える版は `package.json` の `engines`）。
-
-```sh
+```bash
 npm ci
-npm run dev
+npm run dev     # 開発サーバ
+npm test        # テスト
+npm run lint    # 書き方の検査
+npm run build   # 型の検査とビルド
 ```
-
-| コマンド | すること |
-|---|---|
-| `npm test` | 規則・操作・画面・音のテスト |
-| `npm run lint` | Biome の検査 |
-| `npm run build` | 型の検査とビルド。`out/play/chibi-dragon` に出る |
-| `npm run bot`（`-- 回数 ステージ` で選ぶ） | 自動で遊ばせて難しさを測る。結果は `docs/balance.md` |
-| `npm run songs`（`-- 名前…` で選ぶ） | 曲と効果音を `tools/out/songs/*.wav` に書き出し、音量と音割れを測る |
-| `npm run art` | 絵を描き直して `public/art/*.png` と `src/view/art.json` に書き出す |
-| `node tools/shot.mjs 台本の名前…` | ビルドした物をヘッドレスブラウザで動かし、`tools/out/` に撮る。台本は `tools/shots.mjs` にある |
-| `npx vite build --base ./ --outDir out-trial` | どの場所に置いても動く、試遊用の版を作る |
-
-- 初めて撮る前に、`npx playwright-core install chromium` でブラウザを入れる
-- 絵を書き出す前に、`python3 -m venv .venv && .venv/bin/pip install -r tools/art/requirements.txt` で Pillow を入れる
-- アドレスに `?debug` を付けると、開発者ツールで `window.game` が使える（遊びの状態を見る・早送りする）
-
-## 構成
 
 | 場所 | 中身 |
 |---|---|
-| `src/rules/` | 遊びの規則。世界を 1 コマ進め、起きた出来事を返す。ボスの動きは `bosses/` に 1 匹ずつ。自動の遊び手もここ |
-| `src/stages/` | ステージの表（敵がいつどこに出るか） |
-| `src/flow.ts` | 画面の切り替わりと、引き継ぐ強さ・仲間 |
-| `src/save.ts` | ブラウザへの保存と、壊れた保存の読み直し |
-| `src/input.ts`・`src/clock.ts` | 指の動きと、1 コマの秒数 |
-| `src/view/` | PixiJS の絵と、ボタンなどの画面 |
-| `src/audio/` | 楽譜と、曲・効果音を鳴らす窓口 |
-| `src/mml-fm-audio/` | FM 音源（別のリポジトリからのコピー。元の版は `UPSTREAM.md`） |
-| `src/main.ts` | 全部のつなぎ合わせ |
-| `tools/` | 絵の描画・難しさの測定・音の書き出し・撮影 |
+| `src/rules/` | 遊びの規則と、ボスの動き |
+| `src/stages/` | 敵がいつどこに出るかの表 |
+| `src/view/` | PixiJS での描画と、ボタンなどの画面 |
+| `src/audio/` | 曲と効果音 |
+| `tools/` | 絵の描画、難しさの測定、撮影 |
 
-## 公開
+`develop` へのマージで確認用のプレビュー、`main` へのマージで本番に、GitHub Actions が公開します。
 
-| すること | 起きること |
-|---|---|
-| `main` に push（PR のマージ） | 本番 `https://ankardo.com/play/chibi-dragon/`（`deploy.yml`） |
-| `develop` に push（PR のマージ） | 確認用のプレビュー。ログインした人だけが開ける（`preview.yml`） |
+## 詳しい文書
 
-どちらも、リポジトリの Secrets の `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` を使う。
+- [開発の手引き](docs/development.md)：遊びの細かい決まりと、作り方・確かめ方
+- [`docs/balance.md`](docs/balance.md)：難しさの目標と測定結果
+- [`CLAUDE.md`](CLAUDE.md)：Claude が守る決まり
 
-`package-lock.json` は、`node_modules` の無い場所で `npx npm@10 install --package-lock-only` で作る。npm 11 で作ると、npm 10 で動く CI の `npm ci` が止まることがある。
+## ライセンスとクレジット
 
-## ライセンス
-
-- PixiJS: `public/pixi-LICENSE.txt`
-- 音色の一部（YMF825 由来）: `public/LICENSE-YMF825.txt`
+- PixiJS（MIT License）: [`public/pixi-LICENSE.txt`](public/pixi-LICENSE.txt)
+- 曲の音色の一部: [`public/LICENSE-YMF825.txt`](public/LICENSE-YMF825.txt)
