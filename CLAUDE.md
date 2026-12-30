@@ -1,6 +1,6 @@
 # ちびドラゴンの そらのぼり
 
-遊び方・コマンド・構成は `README.md`、今の状況は `HANDOVER.md`、残っている課題は `ISSUES.md`。
+紹介は `README.md`、遊び方・コマンド・構成は `docs/development.md`、今の状況は `HANDOVER.md`、残っている課題は `ISSUES.md`。
 設計の理由は `docs/superpowers/`（書いた時点の記録なので、あとから直さない）。
 
 ## コードの決まり
@@ -40,4 +40,4 @@
 
 - 機能ブランチ → `develop` への PR をマージすると、確認用のプレビュー（`https://develop-ankardo-game-chibi-dragon.akabee0161.workers.dev/play/chibi-dragon/`、ログインが要る）が上がる。`develop` → `main` への PR をマージすると本番に出る
 - 本番に出す前の承認は付けていない。`main` へのマージが、そのまま本番のデプロイになる。マージは、依頼者の合図を待つ
-- push・PR は、依頼者が頼んだときだけ行う。`package-lock.json` の作り方は README の「公開」
+- push・PR は、依頼者が頼んだときだけ行う。`package-lock.json` の作り方は docs/development.md の「公開」
